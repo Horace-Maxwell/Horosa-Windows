@@ -1,8 +1,8 @@
 --- a/astrostudyui/src/utils/shadowMirror.js
 +++ b/astrostudyui/src/utils/shadowMirror.js
-@@ -15,11 +15,20 @@ import { safeLocalStorageGet, safeLocalStorageSet, archiveCorruptStorageValue }
- import { currentWindowIsIndependent } from '../components/common/MultiInstanceNotice';
+@@ -16,11 +16,20 @@ import { currentWindowIsIndependent } from '../components/common/MultiInstanceNo
  import { pushRecordRevision } from './recordRevisions';
+ import { deletionTimeOf } from './localRecordStore/deletionTime';
  
 +function electronShadowBridge(){
 +	try{
@@ -22,7 +22,7 @@
  		return false;
  	}
  	try{
-@@ -66,7 +75,8 @@ export function mirrorShadowWrite(key, text){
+@@ -67,7 +76,8 @@ export function mirrorShadowWrite(key, text){
  	if(typeof text !== 'string'){
  		return;
  	}
@@ -32,7 +32,7 @@
  		.then(()=>{ lastMirrorError = null; })
  		.catch((e)=>{ lastMirrorError = `${(e && e.message) || e}`; });
  }
-@@ -161,7 +171,8 @@ export async function reconcileShadowOnBoot(){
+@@ -162,7 +172,8 @@ export async function reconcileShadowOnBoot(){
  	}
  	let mirror = null;
  	try{

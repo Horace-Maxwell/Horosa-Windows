@@ -8,7 +8,7 @@
  
  export const electionMethods = {
  	// ── 天星择日双轮(pick 盘式)数据链 ──
-@@ -83,8 +84,36 @@ export const electionMethods = {
+@@ -96,8 +97,36 @@ export const electionMethods = {
  		});
  	},
  

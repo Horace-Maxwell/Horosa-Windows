@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/aiExport/report/chartFigure.js
++++ b/astrostudyui/src/utils/aiExport/report/chartFigure.js
+@@ -354,7 +354,7 @@ export async function figurePng(f, { scale = 2.5, maxEdge = 3200 } = {}){
+ 		const css = `${f.fontCss || ''}\n${f.css}`.replace(/]]>/g, '');
+ 		const w = Math.round(f.w * k);
+ 		const h = Math.round(f.h * k);
+-		const face = "font-family:'Helvetica Neue','PingFang SC','Hiragino Sans',sans-serif";   // 当图片画时不继承页面字体
++		const face = "font-family:'Segoe UI','Microsoft YaHei','Yu Gothic UI',sans-serif";   // 当图片画时不继承页面字体
+ 		// 网页画的盘放大用 zoom,不靠 viewBox:系统网页视图里,带定位的元素(角标、牌面、整盘)不跟着 viewBox 走,会缩在左上角一小块
+ 		const inner = f.svg
+ 			? `<svg xmlns="${SVG_NS}" style="${face}" width="${w}" height="${h}" viewBox="0 0 ${n1(f.w)} ${n1(f.h)}"><style><![CDATA[${css}]]></style><g>${f.xml.replace(/^<\?xml[^>]*\?>/, '')}</g></svg>`

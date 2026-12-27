@@ -9,7 +9,7 @@
  
  import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
  import { parseFieldsDateTimeWithDayBoundary } from '../../utils/fieldsDateTime';
-@@ -502,6 +504,20 @@ class HuangJiMain extends Component{
+@@ -506,6 +508,20 @@ class HuangJiMain extends Component{
  		});
  	}
  
@@ -30,7 +30,7 @@
  	async fetchPan(fields){
  		const payload = this.buildPanPayload(fields);
  		if(!payload){
-@@ -523,6 +539,7 @@ class HuangJiMain extends Component{
+@@ -527,6 +543,7 @@ class HuangJiMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, xinyi, loading: false }, ()=>{
@@ -38,7 +38,7 @@
  				const snapOpts = { classicSectionIndex: this.state.classicSectionIndex };
  				saveModuleAISnapshotLazy('huangji', ()=>buildSnapshotText(pan, xinyi, snapOpts));
  			});
-@@ -925,23 +942,33 @@ class HuangJiMain extends Component{
+@@ -929,23 +946,33 @@ class HuangJiMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

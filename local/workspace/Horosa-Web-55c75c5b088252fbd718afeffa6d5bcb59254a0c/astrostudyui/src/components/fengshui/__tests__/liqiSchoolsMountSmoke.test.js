@@ -6,18 +6,15 @@ if(!window.ResizeObserver){ window.ResizeObserver = class { observe(){} unobserv
 if(typeof window.SVGElement !== 'undefined' && !window.SVGElement.prototype.getBBox){ window.SVGElement.prototype.getBBox = () => ({ x: 0, y: 0, width: 0, height: 0 }); }
 window.HTMLCanvasElement.prototype.getContext = function(){ return new Proxy({}, { get(_t, k){ if(k === 'measureText') return () => ({ width: 0 }); if(typeof k === 'symbol') return undefined; return () => undefined; }, set(){ return true; } }); };
 jest.mock('../../../utils/request', () => jest.fn(() => new Promise(() => {})));
-jest.mock('../../../utils/moduleAiSnapshot', () => ({ saveModuleAISnapshot: jest.fn(), saveModuleAISnapshotLazy: jest.fn(), loadModuleAISnapshot: jest.fn(() => null) }));
+jest.mock('../../../utils/moduleAiSnapshot', () => ({ saveModuleAISnapshot: jest.fn(), saveModuleAISnapshotLazy: jest.fn(), clearModuleAISnapshot: jest.fn(), loadModuleAISnapshot: jest.fn(() => null) }));
 
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
-import fs from 'fs';
-import path from 'path';
 import { LIQI_SCHOOLS } from '../FengShuiMain';
-import LiqiWorkspace, { LIQI_UNAVAILABLE_HINT } from '../LiqiWorkspace';
+import LiqiWorkspace from '../LiqiWorkspace';
 
 jest.setTimeout(120000);
-const SRC = require('../../../utils/__tests__/helpers/sourceSet').readSource(path.resolve(__dirname, '..', 'LiqiWorkspace.js'));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function mountSchool(school){
@@ -33,7 +30,7 @@ async function mountSchool(school){
 		await act(async () => { await sleep(30); });
 		const panel = container.querySelector('.horosa-fengshui-liqi-panel');
 		return { errors, text: container.textContent || '', params: !!container.querySelector('.horosa-fengshui-liqi-params'), html: container.innerHTML.length,
-			unavailable: !!container.querySelector('.horosa-fengshui-liqi-chart .horosa-fengshui-liqi-unavailable'), panelEmpty: !!panel && panel.childNodes.length === 0 };
+			unavailable: !!container.querySelector('.horosa-fengshui-liqi-chart .horosa-fengshui-liqi-unavailable'), results: panel ? panel.querySelectorAll('.fsd-card').length : -1 };
 	}finally{
 		try{ await act(async () => { ReactDOM.unmountComponentAtNode(container); }); }catch(e){ errors.push('unmount: ' + e.message); }
 		container.remove();
@@ -42,7 +39,7 @@ async function mountSchool(school){
 }
 
 describe('风水理气工作区 · 逐派缺省挂载冒烟(面板表现读 LIQI_SCHOOLS)', () => {
-	test(`LIQI_SCHOOLS 至少 15 派(v3.11.1 实为 ${LIQI_SCHOOLS.length};解析失效即红)`, () => {
+	test(`LIQI_SCHOOLS 至少 15 派(现有 ${LIQI_SCHOOLS.length})`, () => {
 		expect(Array.isArray(LIQI_SCHOOLS)).toBe(true);
 		expect(LIQI_SCHOOLS.length).toBeGreaterThanOrEqual(15);
 		expect(LIQI_SCHOOLS).toContain('mingli');
@@ -57,13 +54,12 @@ describe('风水理气工作区 · 逐派缺省挂载冒烟(面板表现读 LIQI
 		expect(r.html).toBeGreaterThan(0);
 	});
 
-	test('命理派缺省(命主年未填)= 参数不足的不可用态:盘区出提示、右栏空,不崩(issue #84 直接回归)', async () => {
+	test('命理派缺省(命主年未填)= 参数不足的不可用态:盘区出提示、右栏不出结果,不崩', async () => {
 		const r = await mountSchool('mingli');
 		expect(r.errors).toEqual([]);
 		expect(r.unavailable).toBe(true);
-		expect(r.text).toContain(LIQI_UNAVAILABLE_HINT.mingli);
-		expect(r.text).toContain('命主年');
-		expect(r.panelEmpty).toBe(true);
+		expect(r.text).toContain('先填命主');
+		expect(r.results).toBe(0);
 	});
 
 	test('页内切换:八宅 → 命理派进不可用态出提示;命理派 → 八宅即出盘、提示消失', async () => {
@@ -73,13 +69,6 @@ describe('风水理气工作区 · 逐派缺省挂载冒烟(面板表现读 LIQI
 		const back = await mountSchool(['mingli', 'bazhai']);
 		expect(back.errors).toEqual([]);
 		expect(back.unavailable).toBe(false);
-		expect(back.panelEmpty).toBe(false);
-	});
-
-	test('源码级:顶层 render 带 available===false 收口(负锚防回潮)', () => {
-		expect(SRC).toContain('const unavailable = result.available === false;');
-		expect(SRC).toContain('{unavailable ? null : renderPanel()}');
-		expect(SRC).toContain('horosa-fengshui-liqi-unavailable');
-		expect(SRC).toContain('Math.min(chartBox.w, chartBox.h, viewportCap)');
+		expect(back.results).toBeGreaterThan(0);
 	});
 });

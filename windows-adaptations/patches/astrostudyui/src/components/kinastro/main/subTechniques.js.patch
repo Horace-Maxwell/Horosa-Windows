@@ -18,7 +18,7 @@
  	},
  
  	/**
-@@ -105,7 +105,7 @@ export const subTechniqueMethods = {
+@@ -93,7 +93,7 @@ export const subTechniqueMethods = {
  
  	buildZhengChuanOpts(){
  		// 汇总全部开关 → 单一 opts 下传;任一变则中/右栏重算 + AI 快照刷新(禁止只监听单项)。
@@ -27,7 +27,7 @@
  			school: this.state.zhengchuanSchool,
  			askGz: this.state.zhengchuanAskGz,
  			fatherAge: this.state.zhengchuanFatherAge,
-@@ -124,7 +124,7 @@ export const subTechniqueMethods = {
+@@ -112,7 +112,7 @@ export const subTechniqueMethods = {
  			gong: this.state.zhengchuanGong,
  			xqZhi: this.state.zhengchuanXqZhi,
  			xqYushu: this.state.zhengchuanXqYushu,
@@ -36,7 +36,7 @@
  	},
  
  	// 用户亲手改控件的统一入口:落盘(只收 schema 里的键,输入类键自动忽略)+ setState。
-@@ -152,7 +152,7 @@ export const subTechniqueMethods = {
+@@ -140,7 +140,7 @@ export const subTechniqueMethods = {
  	},
  
  	buildYizhangjingOpts(){
@@ -45,7 +45,7 @@
  			shunniRule: this.state.yizhangjingShunni,
  			mingGongMethod: this.state.yizhangjingMingGong,
  			dayunLength: parseInt(this.state.yizhangjingDayunLen, 10) || 7,
-@@ -172,7 +172,7 @@ export const subTechniqueMethods = {
+@@ -160,7 +160,7 @@ export const subTechniqueMethods = {
  			// 显示层：预设名（题头徽）与童限显示开关；供 UI 标注，不改盘算
  			yizhangjingPresetName: this.yzjDeviationCount() > 0 ? '自定义' : (YZJ_PRESET_LABELS[this.state.yizhangjingPreset] || '自定义'),
  			tongxianShow: this.state.yizhangjingTongxian,

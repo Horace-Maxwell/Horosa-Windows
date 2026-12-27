@@ -56,7 +56,6 @@ jest.mock('../../utils/request', () => jest.fn(() => new Promise(() => {})));
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
-import fs from 'fs';
 import path from 'path';
 
 jest.setTimeout(120000);

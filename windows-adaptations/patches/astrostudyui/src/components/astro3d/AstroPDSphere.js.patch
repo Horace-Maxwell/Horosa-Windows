@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/astro3d/AstroPDSphere.js
 +++ b/astrostudyui/src/components/astro3d/AstroPDSphere.js
-@@ -183,6 +183,29 @@ function computeReqKey(req){
+@@ -86,6 +86,29 @@ function computeReqKey(req){
  	}
  }
  
@@ -30,7 +30,7 @@
  // 表行不出自当前命主时给的空表(同一个引用)
  const NO_PD_ROWS = Object.freeze([]);
  
-@@ -238,6 +261,12 @@ class AstroPDSphere extends Component{
+@@ -149,6 +172,12 @@ class AstroPDSphere extends Component{
  		this.setTlZoom = this.setTlZoom.bind(this);
  	}
  

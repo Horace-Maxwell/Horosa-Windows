@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/lrzhan/LiuRengMain.js
 +++ b/astrostudyui/src/components/lrzhan/LiuRengMain.js
-@@ -32,6 +32,8 @@ import { requestMethods } from './main/requests';
+@@ -30,6 +30,8 @@ import { requestMethods } from './main/requests';
  import { caseStateMethods } from './main/caseState';
  import { inputPanelMethods } from './main/inputPanel';
  import { rightTabMethods } from './main/rightTabs';
@@ -9,7 +9,7 @@
  // 对外导出面不变:搬进子模块的导出原样重导出
  export { appendMapSection, resolveDisplayRunYear } from './main/birthRunYear';
  export {
-@@ -48,6 +50,12 @@ export { buildLiuRengReferenceContext, matchDaGeReferences, matchXiaoJuReference
+@@ -46,6 +48,12 @@ export { buildLiuRengReferenceContext, matchDaGeReferences, matchXiaoJuReference
  export { buildLiuRengSnapshotText } from './main/snapshot';
  
  
@@ -22,7 +22,7 @@
  // 起课口径的 state 键(择日宿主经 hook.getCastOptions 取;变了经 onPageCalibreChange 告知宿主)
  const LIURENG_CAST_STATE_KEYS = ['guireng', 'castMethod', 'yueJiangMethod', 'fenZhouYe', 'seHaiMethod', 'seHaiBoundary', 'shiRuKe', 'yearShenShaSort', 'yinyangSystem', 'tuWangShuai'];
  
-@@ -101,10 +109,11 @@ class LiuRengMain extends Component{
+@@ -99,10 +107,11 @@ class LiuRengMain extends Component{
  		this.timeHook = {};
  		this.pendingFields = null;
  		this.birthYearGanZiCache = {};
@@ -38,7 +38,7 @@
  		// render 内派生缓存(单槽 last-result)。render() 每次都 buildLiuRengCastOverride(新对象!)+
  		// buildLiuRengReferenceBundle(~650行重算)。切右栏 tab(rightTab/activeTab 等)只改无关 state,却让二者整套重跑;
  		// 且 castOverride 每次新引用 → 透传给 LiuRengChart 的 CDU 恒判「变」→ d3 整树白重画(越用越卡的真凶)。
-@@ -120,7 +129,6 @@ class LiuRengMain extends Component{
+@@ -118,7 +127,6 @@ class LiuRengMain extends Component{
  		this.onCastMethodChange = this.onCastMethodChange.bind(this);
  		this.handleCastField = this.handleCastField.bind(this);
  		this.onChartTypeChange = this.onChartTypeChange.bind(this);
@@ -46,7 +46,7 @@
  		this.genGodsParams = this.genGodsParams.bind(this);
  		this.prefetchStepSelect = this.prefetchStepSelect.bind(this);
  		this.genRunYearParams = this.genRunYearParams.bind(this);
-@@ -366,13 +374,12 @@ class LiuRengMain extends Component{
+@@ -364,13 +372,12 @@ class LiuRengMain extends Component{
  			refContext.sanChuanText ? `三传：${refContext.sanChuanText}` : '',
  			refContext.dayGanZi ? `日干支：${refContext.dayGanZi}` : '',
  		].filter(Boolean).join('；');
@@ -61,7 +61,7 @@
  						</div>
  						<div className="horosa-chart-stage horosa-chart-stage-redesign horosa-liureng-chart-panel xq-chart-renderer xq-chart-renderer-liureng">
  							<div className="horosa-liureng-chart-host">
-@@ -413,8 +420,8 @@ class LiuRengMain extends Component{
+@@ -411,8 +418,8 @@ class LiuRengMain extends Component{
  								xiaojuMainItems,
  								xiaojuReferenceItems,
  								overviewItems,

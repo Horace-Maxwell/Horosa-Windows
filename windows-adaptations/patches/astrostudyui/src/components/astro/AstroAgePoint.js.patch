@@ -5,10 +5,10 @@
  import * as astroAiSnapshot from '../../utils/astroAiSnapshot';
  import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
 +import { markPanelReady } from '../../utils/perfMark';
+ import { keepRequestScope } from '../../utils/requestPriority';
  
  const Option = Select.Option;
- const birthHeaderLines = (c) => (typeof astroAiSnapshot.buildPredictiveBirthHeaderLines === 'function' ? astroAiSnapshot.buildPredictiveBirthHeaderLines(c) : []);
-@@ -197,7 +198,7 @@ class AstroAgePoint extends Component {
+@@ -198,7 +199,7 @@ class AstroAgePoint extends Component {
  				return;
  			}
  			clearLoadFailure(this);

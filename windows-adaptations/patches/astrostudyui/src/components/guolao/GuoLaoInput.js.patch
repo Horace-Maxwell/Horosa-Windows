@@ -6,7 +6,7 @@
  import { safeLocalStorageSet } from '../../utils/safeStorage';
  import {convertLatToStr, convertLonToStr} from '../astro/AstroHelper';
  import { dstAwareZoneAt } from '../../utils/timezone';
-@@ -87,6 +88,11 @@ class GuoLaoInput extends Component{
+@@ -88,6 +89,11 @@ class GuoLaoInput extends Component{
  		this.toggleAspect = this.toggleAspect.bind(this);
  	}
  
@@ -15,6 +15,6 @@
 +		return !wrapperPropsEqual(this.props, nextProps);
 +	}
 +
- 	onGenderChange(val){
- 		if(this.props.onFieldsChange){
- 			let dt = this.tmHook.getValue().value;
+ 	// 停在一项上:按真点那条路算出要改的几项,先把盘取好(空跑时不写本机偏好)
+ 	warm(method, val){
+ 		warmFieldsOption(this, method, [val], { persistsPrefs: ()=>false });

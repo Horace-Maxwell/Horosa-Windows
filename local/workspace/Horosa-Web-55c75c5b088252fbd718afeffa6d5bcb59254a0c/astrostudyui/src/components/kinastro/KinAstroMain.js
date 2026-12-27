@@ -23,8 +23,9 @@ import { inputPanelMethods } from './main/inputPanel';
 import { schoolCenterMethods } from './main/schoolCenters';
 import { subTechniqueMethods } from './main/subTechniques';
 import { rightPanelMethods } from './main/rightPanel';
-import { postKinAstro } from './main/snapshot';
 import { registerStepPrefetcher, unregisterStepPrefetcher } from '../../utils/stepPrefetch';
+import { shusuanHostMethods } from '../shusuan/shusuanHost';
+import { subscribeUiScript } from '../../utils/uiEnglish';
 export { NANJI_PALACE_OPTIONS } from './main/config';
 export { buildKinAstroSnapshotForFields } from './main/snapshot';
 export { YZJ_PRESET_LABELS, YZJ_PRESETS, cetianDisplayToggles, KINASTRO_PAGE_SETTINGS, YZJ_PRESET_STATEMAP, YZJ_AUX_TABS, YZJ_STATE_TO_OPT } from './main/settings';
@@ -37,7 +38,12 @@ class KinAstroMain extends Component{
 		this.state = {
 			loading: false,
 			pan: null,
+			panFailed: false,          // 上一次起盘请求没成(数算中栏据此给「重试」)
 			rightPanelTab: 'overview',
+			ssViews: {},               // 数算各门停在哪一页
+			ssPicked: null,            // 从条文库点来、放大在中栏看的那一条
+			ssJump: null,              // 叫条文库翻到某一条 / 某一刻
+			ssKeRev: 0,                // 考刻记录改动代次(记录本身随命盘存,见 shusuan/shusuanHost)
 			gender: '1',
 			// fields→state 上次同步来源标记（computeKinFieldsResync 用）；不进 optionKeys 观察器。
 			fieldsSyncSrc: null,
@@ -226,26 +232,12 @@ class KinAstroMain extends Component{
 
 	_syncStepPrefetcher(){
 		const key = this.props.hostModuleKey || this.config.moduleKey;
-		if(this._stepPrefetchKey === key && this._stepPrefetcher){
-			return;
-		}
-		if(this._stepPrefetchKey && this._stepPrefetcher){
-			unregisterStepPrefetcher(this._stepPrefetchKey, this._stepPrefetcher);
-		}
+		if(this._stepPrefetchKey === key){ return; }
+		unregisterStepPrefetcher(this._stepPrefetchKey, this._stepPrefetcher);
 		this._stepPrefetcher = (steppedFields)=>{
-			try{
-				if(this.config.native){ return []; }
-				const payload = this.buildPayload(steppedFields);
-				if(!payload){ return []; }
-				const sk = this.config.serviceKey;
-				return [{
-					name: sk,
-					path: `/${sk}/pan`,
-					run: ()=> postKinAstro(sk, payload).catch(()=>{ }),
-				}];
-			}catch(e){
-				return [];
-			}
+			const payload = this.config.native ? null : this.buildPayload(steppedFields);
+			const service = this.config.serviceKey;
+			return payload ? [{ name: service, path: `/${service}/pan`, run: ()=>this.postPan(payload) }] : [];
 		};
 		this._stepPrefetchKey = key;
 		registerStepPrefetcher(key, this._stepPrefetcher);
@@ -253,6 +245,7 @@ class KinAstroMain extends Component{
 
 	componentDidMount(){
 		this.unmounted = false;
+		this._offScript = subscribeUiScript(()=>this.forceUpdate());   // 换界面语言:盘与右栏按新的一档重画
 		setRuntimeKinAstroTechnique(this.props.hostModuleKey || this.config.moduleKey, this.config.serviceKey);
 		this._syncStepPrefetcher();
 		// fields→state 首次同步（性别+农历锚点）；此后 didUpdate 用同一 helper 做标记式重同步，
@@ -288,6 +281,8 @@ class KinAstroMain extends Component{
 			this.requestSeq += 1;
 			this.setState({
 				pan: null,
+				panFailed: false,
+				ssPicked: null,
 				rightPanelTab: 'overview',
 					loading: false,
 				// fields 与技法同帧变化的角落：早退前也要重同步，否则本分支吞掉载入命例的性别/锚点变化。
@@ -329,11 +324,8 @@ class KinAstroMain extends Component{
 
 	componentWillUnmount(){
 		this.unmounted = true;
-		if(this._stepPrefetchKey && this._stepPrefetcher){
-			unregisterStepPrefetcher(this._stepPrefetchKey, this._stepPrefetcher);
-			this._stepPrefetchKey = null;
-			this._stepPrefetcher = null;
-		}
+		unregisterStepPrefetcher(this._stepPrefetchKey, this._stepPrefetcher);
+		if(this._offScript){ this._offScript(); }
 		if(typeof window !== 'undefined' && this._dayBoundaryListener){
 			window.removeEventListener('horosa:day-boundary-changed', this._dayBoundaryListener);
 		}
@@ -402,6 +394,6 @@ class KinAstroMain extends Component{
 		);
 	}
 }
-mixinMethods(KinAstroMain, computeMethods, inputPanelMethods, schoolCenterMethods, subTechniqueMethods, rightPanelMethods);   // 方法按职责拆在 ./main/ 下(见各文件头),挂回原型
+mixinMethods(KinAstroMain, computeMethods, inputPanelMethods, schoolCenterMethods, subTechniqueMethods, rightPanelMethods, shusuanHostMethods);   // 方法按职责拆在 ./main/ 下(见各文件头),挂回原型
 
 export default KinAstroMain;

@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/lrzhan/main/rightTabs.js
 +++ b/astrostudyui/src/components/lrzhan/main/rightTabs.js
-@@ -19,6 +19,7 @@ import { FreezeSubTab } from '../../comp/FreezeInactive';
+@@ -21,6 +21,7 @@ import { FreezeSubTab } from '../../comp/FreezeInactive';
  import { QIZHENG_PLANET_COLOR, QIZHENG_WUXING_COLOR } from './ganzhiHelpers';
  import { buildReferenceDocumentText, buildOverviewReferenceText, filterBiFaListByQuery } from './referenceOverview';
  import { LiuRengRefCard, LiuRengRefEmpty, LiuRengRefFacts, LiuRengRefGroupTitle } from '../LiuRengRefCard';
 +import { buildQiZhengItems } from './ganzhiHelpers';
  const TabPane = Tabs.TabPane;
  
- export const rightTabMethods = {
-@@ -387,8 +388,8 @@ export const rightTabMethods = {
+ // 一行里排几段:各段自成一个元素,界面语言逐段换字(整行粘成一串就对不上任何一条译文)
+@@ -388,8 +389,8 @@ export const rightTabMethods = {
  			xiaojuMainItems,
  			xiaojuReferenceItems,
  			overviewItems,
@@ -19,7 +19,7 @@
  		} = refData;
  		const ctx = refBundle && refBundle.context ? refBundle.context : null;
  		// 「小局」已并入「格局」tab(旧 key 'xiaoju' 归一到 'dage',免旧状态落空白页)
-@@ -432,7 +433,9 @@ export const rightTabMethods = {
+@@ -433,7 +434,9 @@ export const rightTabMethods = {
  					)}</FreezeSubTab>
  				</TabPane>
  				<TabPane tab="信息" key="meta">
@@ -30,7 +30,7 @@
  					<div className="horosa-liureng-reference-tab-body">
  						{metaItems && metaItems.length ? metaItems.map((group)=>(
  							<Card key={`meta_${group.title}`} size='small' style={{ marginBottom: 8 }} title={group.title}>
-@@ -451,7 +454,8 @@ export const rightTabMethods = {
+@@ -452,7 +455,8 @@ export const rightTabMethods = {
  							</Card>
  						)}
  					</div>
@@ -40,7 +40,7 @@
  				</TabPane>
  				<TabPane tab="毕法" key="bifa">
  					<FreezeSubTab active={activeTabKey === 'bifa'}>{() => this.renderBiFaTab(ctx)}</FreezeSubTab>
-@@ -499,7 +503,9 @@ export const rightTabMethods = {
+@@ -500,7 +504,9 @@ export const rightTabMethods = {
  					<FreezeSubTab active={activeTabKey === 'xiang'}>{() => this.renderXiangTab(ctx)}</FreezeSubTab>
  				</TabPane>
  				<TabPane tab="七政" key="qizheng">
@@ -51,7 +51,7 @@
  					<div className="horosa-liureng-reference-tab-body">
  						{qizhengItems && qizhengItems.length ? (
  							<Card size='small'>
-@@ -553,7 +559,8 @@ export const rightTabMethods = {
+@@ -554,7 +560,8 @@ export const rightTabMethods = {
  							</Card>
  						)}
  					</div>

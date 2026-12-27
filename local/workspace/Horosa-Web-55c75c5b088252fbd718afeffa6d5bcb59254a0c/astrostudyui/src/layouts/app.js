@@ -10,7 +10,6 @@ import { subscribeServiceStatus } from '../utils/serviceStatus';
 import { snapshot as requestTelemetrySnapshot } from '../utils/requestTelemetry';
 import { remindersEnabled, upcomingBirthdays } from '../utils/upcomingReminders';
 import { listLocalCharts } from '../utils/localcharts';
-import * as AstroConst from '../constants/AstroConst';
 import PageHeader from '../components/homepage/PageHeader';
 import UpdateNotifier from '../components/update/UpdateNotifier';
 import ServiceStatusBanner from '../components/common/ServiceStatusBanner';
@@ -33,11 +32,12 @@ import {
 } from '../utils/appearance';
 import { bootScriptMode } from '../utils/scriptMode';
 import { installShellScriptSync } from '../utils/shellScriptSync';
+import { afterFirstChart } from '../utils/afterFirstChart';
 import { installTruncatedTextTitle } from '../utils/truncatedTextTitle';
 import styles from './app.less';
 
-// 任务中心铃铛懒加载:它连带任务抽屉 / 目标执行器 / 工具目录,首帧之后在后台拉(加载中 / 出错都不占位)
-const TaskCenterBell = makeLazyBoundary(()=>import(/* webpackChunkName: "task-center" */ '../components/aianalysis/TaskCenterBell'), { label: '任务中心', silent: true });
+// 任务中心铃铛懒加载:它连带任务抽屉 / 目标执行器 / 工具目录,首张盘画完后在后台拉(加载中 / 出错都不占位)
+const TaskCenterBell = makeLazyBoundary(()=>afterFirstChart().then(()=>import(/* webpackChunkName: "task-center" */ '../components/aianalysis/TaskCenterBell')), { label: '任务中心', silent: true });
 
 const App = ({children, dispatch, app, user, astro, })=>{
     const { userInfo, admin, } = user;
@@ -72,12 +72,12 @@ const App = ({children, dispatch, app, user, astro, })=>{
         }).catch(()=>{});
         // 自动备份心跳接线:壳侧每 30 分钟 emit,前端组 zip 回送写盘(内容没变自动跳过)。
         bindAutoBackupTicks();
-        // AI 助手子系统接线:首帧提交后才加载门面模块(它背后是工具目录 / 智能体运行时,不进首屏),
+        // AI 助手子系统接线:首张盘画完(最多等 1.5 秒)才加载门面模块(它背后是工具目录 / 智能体运行时,约 60 个分包,插在首帧和首盘之间会把首盘推后约半秒),
         // 接线顺序不变。壳侧对钩子晚装有兜底(定时心跳先排队、外部桥补读在途队列),见 utils/aiAgent/boot.js 头注。
         let agentDisposed = false;
         let agent = null;
         // 分包加载失败(换包中途 / 网络抖动)自己再试几次:否则一次失败,外部桥、任务中心、自动化、定时这一整场都接不上
-        importWithRetry(()=>import(/* webpackChunkName: "agent-boot" */ '../utils/aiAgent/boot')).then((m)=>{
+        afterFirstChart().then(()=>importWithRetry(()=>import(/* webpackChunkName: "agent-boot" */ '../utils/aiAgent/boot'))).then((m)=>{
             if(agentDisposed){ return; }
             agent = m;
             const { bindMcpBridge, bindTaskCenter, buildDefaultAutomationDeps, bindAutomationEngine, bindCrossWindowPrefs, emitAutomationEvent, bindSchedulerTicks } = m;
@@ -100,7 +100,7 @@ const App = ({children, dispatch, app, user, astro, })=>{
             window.__HOROSA_SHELL_ZOOM_CAPPED = (cap, width)=>{
                 const capTxt = Number.isFinite(cap) ? `${Number(cap).toFixed(1)}×` : '上限';
                 const widthTxt = Number.isFinite(width) && width > 0 ? `(当前窗口宽 ${Math.round(width)} px)` : '';
-                message.info(`此窗口宽度下缩放上限为 ${capTxt}${widthTxt}:拉宽窗口或换更大的屏幕可以继续放大`, 4);
+                message.info(`此窗口宽度下缩放上限为 ${capTxt}${widthTxt}：拉宽窗口或换更大的屏幕可以继续放大`, 4);
             };
         }
         // 暴露 window.__horosaMountAudit(无头重算/模块快照/段过滤同一份代码),供预览/自动化机读核对「无头重算=组件快照」。

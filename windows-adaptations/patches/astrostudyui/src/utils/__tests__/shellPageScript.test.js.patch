@@ -1,7 +1,7 @@
 --- a/astrostudyui/src/utils/__tests__/shellPageScript.test.js
 +++ b/astrostudyui/src/utils/__tests__/shellPageScript.test.js
-@@ -26,8 +26,9 @@ const TABLE_FILE = path.join(WEB, 'shell_hant_table.js');
- const EN_TABLE_FILE = path.join(WEB, 'shell_en_table.js');
+@@ -33,8 +33,9 @@ const EN_TABLE_FILE = path.join(WEB, 'shell_en_table.js');
+ const JA_TABLE_FILE = path.join(WEB, 'shell_ja_table.js');
  const PAGES = ['index.html', 'settings.html', 'diagnostics.html'];
  
 -const shell = require(path.join(WEB, 'shell_script.js'));
@@ -12,9 +12,9 @@
  
  // JS:去掉注释(认得出字符串 / 模板字符串里的 //)
  function stripJsComments(src){
-@@ -216,7 +217,7 @@ function renderEnTable(t){
- 		+ '})(typeof window !== \'undefined\' ? window : null);\n';
- }
+@@ -251,7 +252,7 @@ function renderLangTable(t, label, globalName){
+ const renderEnTable = (t)=>renderLangTable(t, '英文', 'HorosaShellEnTable');
+ const renderJaTable = (t)=>renderLangTable(t, '日文', 'HorosaShellJaTable');
  
 -describe('壳自带页面 · 界面语言', ()=>{
 +(HAS_TAURI_WEB ? describe : describe.skip)('壳自带页面 · 界面语言', ()=>{

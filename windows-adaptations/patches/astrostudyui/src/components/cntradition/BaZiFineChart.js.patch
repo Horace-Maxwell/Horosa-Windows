@@ -7,7 +7,7 @@
  import { BaZiMsg } from '../../msg/bazimsg';
  import { getSelfZuo, hiddenStemsOf, xunKongOf, baziFlowYearOfDate, ZHI_LIUHE_PAIRS } from '../../utils/baziLunarLocal';
  import { filterShenShaByGroups } from '../../utils/baziShenShaLocal';
-@@ -371,6 +372,23 @@ export function baziFineDesignWidth(colCount, isSimple){
+@@ -381,6 +382,23 @@ export function baziFineDesignWidth(colCount, isSimple){
  }
  
  class BaZiFineChart extends Component{
@@ -28,6 +28,6 @@
 +			|| nextProps.shenshaGroups !== this.props.shenshaGroups;
 +	}
 +
- 	hasDirection(rec){
- 		return !!(rec && Array.isArray(rec.direction) && rec.direction.length);
- 	}
+ 	// 白话表按需加载:到了重画一次(悬停提示补上)
+ 	componentDidMount(){ this._detachPlainGloss = refreshWhenPlainGlossLoads(this); }
+ 	componentWillUnmount(){ if(this._detachPlainGloss){ this._detachPlainGloss(); } }

@@ -16,7 +16,7 @@
  				if(pan){
  					rememberDunJiaLiveState(this.scope, {
  						fieldKey: getFieldKey(flds),
-@@ -706,6 +708,7 @@ export const computeMethods = {
+@@ -707,6 +709,7 @@ export const computeMethods = {
  							hasPlotted: true,
  							loading: false,
  						}, ()=>{

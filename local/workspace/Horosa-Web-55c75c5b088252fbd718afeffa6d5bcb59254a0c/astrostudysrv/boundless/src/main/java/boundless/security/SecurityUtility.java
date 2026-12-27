@@ -176,10 +176,4 @@ public class SecurityUtility {
 		byte[] key = generateSecureRandomKey(keyLength);
 		return hexString(key);
 	}
-	
-	public static void main(String[] args) throws Exception{
-		int keylen = 6;
-		String key = createSecureKey(keylen);
-		System.out.println(key);
-	}
 }

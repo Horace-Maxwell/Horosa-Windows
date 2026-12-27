@@ -6,9 +6,6 @@ import AstroDoubleChart from './AstroDoubleChart';
 import AspectInfo from '../relative/AspectInfo';
 import MidpointInfo from '../relative/MidpointInfo';
 import AntisciaInfo from '../relative/AntisciaInfo';
-import * as AstroConst from '../../constants/AstroConst';
-import * as AstroText from '../../constants/AstroText';
-import { randomStr, } from '../../utils/helper';
 import { FreezeSubTab } from '../comp/FreezeInactive';
 import '../../css/styles.less';
 
@@ -60,11 +57,6 @@ class AstroCompare extends Component{
 
 		let showAntiscia = resobj.antiscias ? true : false;
 		let showMidpoint = resobj.midpoints ? true : false;
-		let style = {
-			height: (height-20) + 'px',
-			overflowY:'auto', 
-			overflowX:'hidden',
-		};
 
 		let activeTab = this.state.activeTab;
 		if((activeTab === '2' && !showAntiscia) || (activeTab === '3' && !showMidpoint)){

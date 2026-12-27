@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/jinkou/main/rightPanel.js
 +++ b/astrostudyui/src/components/jinkou/main/rightPanel.js
-@@ -8,6 +8,7 @@ import { XQTabs as Tabs, XQClamp, XQSideNote } from '../../xq-ui';
+@@ -9,6 +9,7 @@ import { XQTabs as Tabs, XQSideNote } from '../../xq-ui';
  import XQIcon from '../../xq-icons';
- import { deriveBenMingFromRunYear, deriveXuSuiFromRunYear } from './runYear';
+ import { deriveBenMingFromRunYear, deriveXuSuiFromRunYear, birthAfterCast, resolveDisplayRunYear, getAppliedBirth } from './runYear';
  import { fmtValue } from './snapshot';
 +import { FreezeSubTab } from '../../comp/FreezeInactive';
  import { zhangShengKeyLabel, zhangShengKeyShort } from '../../liureng/LRZhangSheng';
  const TabPane = Tabs.TabPane;
  
-@@ -737,9 +738,12 @@ export const rightPanelMethods = {
+@@ -741,9 +742,12 @@ export const rightPanelMethods = {
  			<div className="horosa-jinkou-rightpanel-wrap" data-horosa-i18n="cnyibu jinkoupanel">
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-jinkou-tabs">
  				<TabPane tab="概览" key="overview">
@@ -22,7 +22,7 @@
  					<div className="horosa-jinkou-overview-stack">
  						<section className="horosa-jinkou-info-card horosa-jinkou-section-card">
  							<div className="horosa-jinkou-section-card__title">四位神煞</div>
-@@ -750,8 +754,10 @@ export const rightPanelMethods = {
+@@ -754,8 +758,10 @@ export const rightPanelMethods = {
  						{this.renderFangWei(jinkouData)}
  						{this.renderShenshaGrid(`${zhangShengKeyShort(this.state.wuxing)}十二长生`, zsRows)}
  					</div>
@@ -33,7 +33,7 @@
  					<div className="horosa-jinkou-overview-stack">
  						<section className="horosa-jinkou-info-card horosa-jinkou-section-card">
  							<div className="horosa-jinkou-section-card__title">四位关系图</div>
-@@ -765,8 +771,10 @@ export const rightPanelMethods = {
+@@ -769,8 +775,10 @@ export const rightPanelMethods = {
  						{this.renderNianYueRi(jinkouData)}
  						{this.renderTaixuan(jinkouData)}
  					</div>
@@ -44,7 +44,7 @@
  					<div className="horosa-jinkou-overview-stack">
  						{this.renderHezhan(jinkouData)}
  						{this.renderSixiangShu(jinkouData)}
-@@ -774,15 +782,18 @@ export const rightPanelMethods = {
+@@ -778,15 +786,18 @@ export const rightPanelMethods = {
  						{this.renderInfoTable('四位类象', roleRefRows)}
  						{this.renderCategory(jinkouData)}
  					</div>

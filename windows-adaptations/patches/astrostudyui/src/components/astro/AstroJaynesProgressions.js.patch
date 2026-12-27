@@ -5,10 +5,10 @@
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
  import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
 +import { markPanelReady } from '../../utils/perfMark';
+ import { keepRequestScope } from '../../utils/requestPriority';
  
  
- function typeLabel(t){ return t === 'contraparallel' ? '反平行' : '平行'; }
-@@ -161,7 +162,7 @@ class AstroJaynesProgressions extends Component{
+@@ -162,7 +163,7 @@ class AstroJaynesProgressions extends Component{
  			});
  			if(!this._mounted || seq !== this._loadSeq) return;
  			clearLoadFailure(this);

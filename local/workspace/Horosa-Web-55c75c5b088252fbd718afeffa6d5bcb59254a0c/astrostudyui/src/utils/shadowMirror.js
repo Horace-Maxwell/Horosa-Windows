@@ -14,6 +14,7 @@ import { isDesktopBridgeAvailable, invokeDesktopCommand } from './aiAnalysisDesk
 import { safeLocalStorageGet, safeLocalStorageSet, archiveCorruptStorageValue } from './safeStorage';
 import { currentWindowIsIndependent } from '../components/common/MultiInstanceNotice';
 import { pushRecordRevision } from './recordRevisions';
+import { deletionTimeOf } from './localRecordStore/deletionTime';
 
 function electronShadowBridge(){
 	try{
@@ -115,7 +116,7 @@ function purgedAtByCid(store){
 	(parseList(safeLocalStorageGet(DELETED_LOG_KEY)) || []).forEach((e)=>{
 		if(!e || e.store !== store || !e.record || !e.record.cid){ return; }
 		const k = `${e.record.cid}`;
-		const t = timeOf(e, 'purgedAt');
+		const t = parseLocalDateTimeMs(deletionTimeOf(e)) || 0;
 		if(!out.has(k) || t > out.get(k)){ out.set(k, t); }
 	});
 	return out;

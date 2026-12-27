@@ -26,8 +26,6 @@ const wsRead = (rel) => { try { return fs.readFileSync(`${WS}/${rel}`, 'utf8').r
 const sets = JSON.parse(fs.readFileSync(`${UI}/scripts/source-sets.json`, 'utf8')).sets;
 const EXTRA = {
   'astrostudyui/src/components/direction/AstroDirectMain.js': ['astrostudyui/src/components/direction/pdWarm.js'],
-  'astrostudyui/src/components/planetarium/PlanetariumBabylon.js': fs.readdirSync(`${UI_REAL}/src/components/planetarium/babylon`).filter((f) => f.endsWith('.js')).map((f) => `astrostudyui/src/components/planetarium/babylon/${f}`),
-  'astrostudyui/src/components/planetarium/babylon/PlanetariumRenderer.js': fs.readdirSync(`${UI_REAL}/src/components/planetarium/babylon`).filter((f) => f.endsWith('.js')).map((f) => `astrostudyui/src/components/planetarium/babylon/${f}`),
 };
 function setFiles(rel) {
   const key = rel.replace('astrostudyui/src/', '');

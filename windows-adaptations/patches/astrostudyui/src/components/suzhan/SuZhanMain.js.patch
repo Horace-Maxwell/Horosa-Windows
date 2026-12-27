@@ -1,7 +1,7 @@
 --- a/astrostudyui/src/components/suzhan/SuZhanMain.js
 +++ b/astrostudyui/src/components/suzhan/SuZhanMain.js
-@@ -21,6 +21,8 @@ import { XQTabs as Tabs, XQSideSection  } from '../xq-ui';
- import XQIcon from '../xq-icons';
+@@ -17,6 +17,8 @@ import { XQTabs as Tabs } from '../xq-ui';
+ import XQSnapshotText from '../xq-ui/XQSnapshotText';
  // 最小尺寸是屏幕可读意图(物理 px),壳缩放 z 下按 1/z 折算成布局 px;z=1 恒等。
  import { visualFloorPx } from '../../utils/zoomDomain';
 +import { markPanelReady } from '../../utils/perfMark';
@@ -9,7 +9,7 @@
  import { ASC_RA_MODE_IMPROVED, ASC_RA_MODE_CLASSIC, loadSuzhanAscRaMode, withAscRaModeRoot, ascRaModeSnapshotLine } from '../../utils/ascRaMode';
  
  const { TabPane } = Tabs;
-@@ -560,6 +562,10 @@ class SuZhanMain extends Component{
+@@ -498,6 +500,10 @@ class SuZhanMain extends Component{
  		if(this.isEmbeddedReadOnly()){
  			return;
  		}
@@ -20,7 +20,7 @@
  		if(this.restoreFromCurrentCase(false)){
  			return;
  		}
-@@ -694,21 +700,27 @@ class SuZhanMain extends Component{
+@@ -625,21 +631,27 @@ class SuZhanMain extends Component{
  	}
  
  	renderRightPanel(){
@@ -50,9 +50,9 @@
 +					)}</FreezeSubTab>
  				</TabPane>
  				<TabPane tab="快照" key="snapshot">
--					<pre className="horosa-suzhan-snapshot">{snapshot}</pre>
+-					<XQSnapshotText className="horosa-suzhan-snapshot" i18nScope="xiu cnyibu" text={snapshot} />
 +					<FreezeSubTab active={activeKey === 'snapshot'}>{() => (
-+						<pre className="horosa-suzhan-snapshot">{buildSuzhanSnapshotText(this.props.value, this.props.fields, this.props.planetDisplay)}</pre>
++						<XQSnapshotText className="horosa-suzhan-snapshot" i18nScope="xiu cnyibu" text={buildSuzhanSnapshotText(this.props.value, this.props.fields, this.props.planetDisplay)} />
 +					)}</FreezeSubTab>
  				</TabPane>
  			</Tabs>

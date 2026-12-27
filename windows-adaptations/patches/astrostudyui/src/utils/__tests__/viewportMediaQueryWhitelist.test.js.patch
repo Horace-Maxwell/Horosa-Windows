@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
 +++ b/astrostudyui/src/utils/__tests__/viewportMediaQueryWhitelist.test.js
-@@ -154,14 +154,24 @@ describe('antd 栅格视口断点白名单(同病:按物理视口 matchMedia)',
+@@ -151,14 +151,24 @@ describe('antd 栅格视口断点白名单(同病:按物理视口 matchMedia)',
  // 这三页一处视口宽高媒体查询都不许有(空白名单)。
  describe('壳内三页零视口宽高媒体查询', ()=>{
  	const WEB = path.resolve(__dirname, '../../../../../Horosa_Desktop_Installer/web');

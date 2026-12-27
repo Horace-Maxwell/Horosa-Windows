@@ -85,7 +85,7 @@ class RuleSihua extends Component{
 		let rules = this.genSihuaRulesDom();
 
 		return (
-			<div>
+			<div className="horosa-ziwei-rule-sihua">
 				<Row key='sihua-header'>
 					<Col span={4} style={{ fontSize: 'var(--horosa-fs-small)' }}>天干</Col>
 					<Col span={5} style={ZWConst.SihuaColor[0]}>

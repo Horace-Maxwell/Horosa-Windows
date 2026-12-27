@@ -1,0 +1,15 @@
+--- a/astrostudyui/src/utils/aiExport/report/renderHtml.js
++++ b/astrostudyui/src/utils/aiExport/report/renderHtml.js
+@@ -13,7 +13,11 @@ const FONT_STACK = {
+ 	en: '-apple-system,"Helvetica Neue",Arial,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei","HorosaRareCJK",sans-serif',
+ };
+ // 加粗的 ° ′ ″ 在中日文黑体里会落到另一款全宽的字(13°  49′),圆点则忽大忽小:这几个记号单独指定字形
+-const SIGN_FACE = [['100 400', 'local("PingFangSC-Regular"),local("PingFang SC")', 'U+B0,U+2032-2033,U+25A0-25FF'], ['500 900', 'local("HelveticaNeue-Bold"),local("Arial-BoldMT"),local("Arial Bold")', 'U+B0,U+2032-2033'], ['500 900', 'local("PingFangSC-Regular"),local("PingFang SC")', 'U+25A0-25FF']]
++const SIGN_FACE = [
++	['100 400', 'local("PingFangSC-Regular"),local("PingFang SC"),local("SegoeUI"),local("Segoe UI")', 'U+B0,U+2032-2033'],
++	['500 900', 'local("HelveticaNeue-Bold"),local("Arial-BoldMT"),local("Arial Bold")', 'U+B0,U+2032-2033'],
++	['100 900', 'local("PingFangSC-Regular"),local("PingFang SC"),local("MicrosoftYaHei"),local("Microsoft YaHei")', 'U+25A0-25FF'],
++]
+ 	.map(([w, src, range])=>`@font-face{font-family:HorosaSign;font-weight:${w};src:${src};unicode-range:${range}}`).join('');
+ export const HTML_LANG = { hans: 'zh-Hans', hant: 'zh-Hant', ja: 'ja', en: 'en' };
+ // 简体、繁体原文共用这一个标法:只管句读落在格子左下还是正中

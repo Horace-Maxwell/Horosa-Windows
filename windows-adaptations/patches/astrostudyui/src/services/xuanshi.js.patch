@@ -28,7 +28,7 @@
  
  // 检索词:连同它的简体归一写法 / 繁体显示写法一起发(q_any),后端任一写法命中即算 ——
  // 库里简繁混存(史书原文多繁体,如「熒惑」两千六百余条、「荧惑」四十余条),只发一种写法总会漏掉另一半;
-@@ -45,9 +64,10 @@ export function postXuanShi(action, payload) {
+@@ -62,9 +81,10 @@ export function postXuanShi(action, payload) {
  // 幂等只读端点缓存(同 action+payload 复用)
  export async function postXuanShiCached(action, payload) {
  	const key = `${action}:${JSON.stringify(await prepareQuery(payload))}`;
@@ -41,7 +41,7 @@
  	return res;
  }
  
-@@ -55,11 +75,11 @@ export async function postXuanShiCached(action, payload) {
+@@ -72,11 +92,11 @@ export async function postXuanShiCached(action, payload) {
  export const fetchSummary = () => postXuanShiCached('summary', {});
  export const fetchEvents = (p) => postXuanShi('events', p);
  export const fetchEvent = (event_id) => postXuanShiCached('event', { event_id });
@@ -56,7 +56,7 @@
  export const fetchFigure = (slug) => postXuanShiCached('figure', { slug });
  export const fetchTechniques = (p) => postXuanShiCached('techniques', p || {});
  export const fetchTechnique = (slug) => postXuanShiCached('technique', { slug });
-@@ -67,7 +87,7 @@ export const fetchCelestialTerms = () => postXuanShiCached('celestial-terms', {}
+@@ -84,7 +104,7 @@ export const fetchCelestialTerms = () => postXuanShiCached('celestial-terms', {}
  export const fetchCelestialTerm = (slug) => postXuanShiCached('celestial-term', { slug });
  export const fetchDynasties = () => postXuanShiCached('dynasties', {});
  export const fetchDynasty = (slug) => postXuanShiCached('dynasty', { slug });

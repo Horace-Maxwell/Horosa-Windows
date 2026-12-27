@@ -7,9 +7,9 @@
 +import { markPanelReady } from '../../utils/perfMark';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
  import { castTimeSeed } from '../../utils/fieldsDateTime';
- 
- import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
-@@ -343,6 +345,7 @@ class JingJueMain extends Component{
+ import { EN_KEEP_CLASS } from '../../utils/scriptMode';
+ import { isUiEnglish, subscribeUiScript } from '../../utils/uiEnglish';
+@@ -354,6 +356,7 @@ class JingJueMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
@@ -17,7 +17,7 @@
  				saveModuleAISnapshotLazy('jingjue', ()=>buildSnapshotText(pan));
  			});
  		}catch(e){
-@@ -540,17 +543,23 @@ class JingJueMain extends Component{
+@@ -560,17 +563,23 @@ class JingJueMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

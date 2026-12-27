@@ -1,18 +1,18 @@
 --- a/astrostudyui/src/components/tarot/main/caseState.js
 +++ b/astrostudyui/src/components/tarot/main/caseState.js
-@@ -17,6 +17,7 @@ import { cardElement } from '../engine/cardSchema';
+@@ -16,6 +16,7 @@ import { buildReadingText } from '../engine/reportText';
  import { settingsFromState, statePatchFromSavedSettings } from '../engine/settingsMap';
  import { resolveSeed, deckDefaults, TAROT_PAGE_SETTINGS } from './settings';
- import { seedDisplayText } from '../../../utils/trueRandom';
+ import { shuffledDeck } from '../stage/handPick';
 +import { markPanelReady } from '../../../utils/perfMark';
  
- export const caseStateMethods = {
- 	handleSnapshotRefreshRequest(evt){
-@@ -54,6 +55,7 @@ export const caseStateMethods = {
+ const SHUFFLE_MS = 1000;   // 洗牌那一段动画的长度
+ const calmMotion = ()=>!!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+@@ -62,6 +63,7 @@ export const caseStateMethods = {
  		if(seed === undefined || seed === null || seed === ''){ return; }
  		const reading = buildReading(this.state.deckId, this.state.spreadType, `${seed}`, settingsFromState(this.state));
  		this.setState({ reading, lastSeed: `${seed}`, drawn: null }, () => {
 +			markPanelReady('tarot');
- 			saveModuleAISnapshotLazy('tarot', () => buildReadingText(this.state.reading, this.state.question, { clarifier: !!this.state.clarifierShown }));
+ 			saveModuleAISnapshotLazy('tarot', () => buildReadingText(this.state.reading, this.state.question, this.snapshotOpts()));
  		});
  	},

@@ -58,7 +58,6 @@ A change to a service has to leave all golden results identical (`windows-adapta
 | `subTabDeferMount` | sub-tabs are created when first opened |
 | `chartSCU` | charts are redrawn only when their input changed |
 | `guolaoMergedPaint` | 七政四余 draws chart and transits together |
-| `planetariumRenderGating` | the planetarium draws only while something moves |
 | `interactionMarks` | the measuring marks used by the latency check |
 
 ## Switches of the services

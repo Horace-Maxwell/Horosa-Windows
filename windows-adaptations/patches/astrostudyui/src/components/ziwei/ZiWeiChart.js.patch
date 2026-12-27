@@ -1,9 +1,9 @@
 --- a/astrostudyui/src/components/ziwei/ZiWeiChart.js
 +++ b/astrostudyui/src/components/ziwei/ZiWeiChart.js
-@@ -4,11 +4,47 @@ import { currentScriptMode } from '../../utils/scriptMode';
+@@ -3,11 +3,47 @@ import { watchChartAppearance, watchChartScript } from '../../utils/chartDrawGua
+ import { currentScriptMode } from '../../utils/scriptMode';
  import React, { Component } from 'react';
  import {randomStr, setupFloatingTooltip} from '../../utils/helper';
- import * as AstroConst from '../../constants/AstroConst';
 -import { chartDrawGuardEnabled } from '../../utils/perfFlags';
 +import { chartDrawGuardEnabled, chartSCUEnabled } from '../../utils/perfFlags';
  import { sameJsonContent } from '../../utils/sameContent';
@@ -49,7 +49,7 @@
  class ZiWeiChart extends Component{
  	constructor(props) {
  		super(props);
-@@ -187,6 +223,44 @@ class ZiWeiChart extends Component{
+@@ -186,6 +222,44 @@ class ZiWeiChart extends Component{
  		this.zwchart.draw();
  	}
  

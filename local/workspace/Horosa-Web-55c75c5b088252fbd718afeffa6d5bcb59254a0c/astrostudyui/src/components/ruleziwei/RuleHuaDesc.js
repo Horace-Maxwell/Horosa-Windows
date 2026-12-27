@@ -148,7 +148,7 @@ class RuleHuaDesc extends Component{
 					{huaInHouse}
 				</Row>
 				<Divider orientation='left'></Divider>
-				<Row>
+				<Row className="horosa-ziwei-hua-names">
 					{cols}
 					{multicols}
 				</Row>

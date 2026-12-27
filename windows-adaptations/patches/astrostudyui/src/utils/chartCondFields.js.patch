@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/chartCondFields.js
++++ b/astrostudyui/src/utils/chartCondFields.js
+@@ -76,7 +76,7 @@ export function applyCondToFields(flds, values){
+ 		setFld(flds, 'southchart', values.southchart);
+ 	}
+ 	if(flds.lat && flds.lat.value >= 0){
+-		let lat = flds.lat.value;
++		const lat = String(flds.lat.value);
+ 		if(lat.toLowerCase().indexOf('n') >= 0){
+ 			setFld(flds, 'southchart', 0);
+ 		}

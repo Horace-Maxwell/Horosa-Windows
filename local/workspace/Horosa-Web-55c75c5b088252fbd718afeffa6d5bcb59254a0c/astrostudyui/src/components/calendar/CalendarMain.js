@@ -3,7 +3,8 @@ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 import { XQTabs as Tabs } from '../xq-ui';
 import { randomStr } from '../../utils/helper';
 import { FreezeSubTab } from '../comp/FreezeInactive';
-import { markInteractionStart, markPanelReady } from '../../utils/perfMark';
+import { CALENDAR_SUBTABS, recallSubTab, rememberSubTab } from '../../constants/SubTabRegistry';
+import { switchSubTab } from '../../utils/subTabSwitch';
 import NongLiMain from './NongLiMain';
 import HuangLiMain from './HuangLiMain';
 import TongshuMain from './TongshuMain';
@@ -27,7 +28,7 @@ class CalendarMain extends Component{
 
 		this.state = {
 			divId: 'div_' + randomStr(8),
-			currentTab: 'nongli',
+			currentTab: recallSubTab('calendar', CALENDAR_SUBTABS, props.currentSubTab),
 			hook:{
 				nongli:{
 					fun: null
@@ -49,7 +50,6 @@ class CalendarMain extends Component{
 		};
 
 		this.changeTab = this.changeTab.bind(this);
-		this._visitedTabs = { nongli: true };
 
 		if(this.props.hook){
 			this.props.hook.fun = (fields)=>{
@@ -63,30 +63,19 @@ class CalendarMain extends Component{
 
 	}
 
+	// 外面改了 currentSubTab(搜索 / AI 助手直达某一页):切过去。不是本页的键(切主导航时换成别页的)不理
+	componentDidUpdate(prevProps){
+		const sub = this.props.currentSubTab;
+		if(sub !== prevProps.currentSubTab && CALENDAR_SUBTABS.indexOf(sub) >= 0 && sub !== this.state.currentTab){ this.changeTab(sub); }
+	}
+
 	changeTab(key){
 		let hook = this.state.hook;
-		markInteractionStart('calendar');
-		const wasVisited = !!this._visitedTabs[key];
-		this._visitedTabs[key] = true;
-		// 子 tab 运行时注册(__horosaCnyibuCurrentTab 同范式):AI 导出按当前子 tab 分流
-		// huangli/tongshu 独立键(此前恒 calendar 聚合,两键设置面可勾恒无效)。
-		try{ window.__horosaCalendarCurrentTab = key; }catch(e){ /* SSR/jest 无 window 静默 */ }
-		this.setState({
-			currentTab: key,
-		}, ()=>{
+		// 记住停在哪一页:切走再回来、搜索直达、AI 导出按当前子页分流都读它
+		rememberSubTab('calendar', key, CALENDAR_SUBTABS);
+		switchSubTab(this, key, ()=>{
 			if(hook[key].fun){
 				hook[key].fun(this.props.fields);
-			}
-			if(this.props.dispatch){
-				this.props.dispatch({
-					type: 'astro/save',
-					payload: {
-						currentSubTab: key,
-					}
-				});
-			}
-			if(wasVisited){
-				markPanelReady('calendar');
 			}
 		});
 	}
@@ -100,7 +89,7 @@ class CalendarMain extends Component{
 		return (
 			<div id={this.state.divId} className='horosa-calendar-page'>
 				<Tabs
-					activeKey={cur} tabPosition='right'
+					activeKey={this.state.currentTab} tabPosition='right'
 					onChange={this.changeTab}
 					className="xq-tabs-rail horosa-calendar-tabs"
 					style={{ height: '100%' }}

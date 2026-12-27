@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/utils/__tests__/darkSurfaceScope.test.js
++++ b/astrostudyui/src/utils/__tests__/darkSurfaceScope.test.js
+@@ -23,7 +23,7 @@ const DARK_ROOT = ":root[data-horosa-appearance='dark']";
+ 
+ const RULES = [];
+ lessFilesUnder(SRC).forEach((abs)=>{
+-	const file = path.relative(SRC, abs);
++	const file = path.relative(SRC, abs).split(path.sep).join('/');
+ 	parseLess(fs.readFileSync(abs, 'utf8')).forEach((r)=>RULES.push({ ...r, file, sel: r.sel.map((x)=>normSel(x).replace(/^(?::root)+ (?=\.)/, '')) }));   // 为压过亮色覆盖而写的 :root:root:root 前缀不算在名单里
+ });
+ 

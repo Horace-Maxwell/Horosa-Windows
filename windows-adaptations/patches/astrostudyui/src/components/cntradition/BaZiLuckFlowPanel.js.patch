@@ -1,12 +1,6 @@
 --- a/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
 +++ b/astrostudyui/src/components/cntradition/BaZiLuckFlowPanel.js
-@@ -1,4 +1,5 @@
- import { Component } from 'react';
-+import { markInteractionStart } from '../../utils/perfMark';
- import { parseYearFromDateStr, addDisplayYears, displayYearDiff, parseDateParts } from '../../utils/dateStrSafe';
- import { civilLocalDate, civilYmdOfLocalDate } from '../../utils/civilCalendar';
- import { julianDayIndex } from '../../utils/julianDayIndex';
-@@ -444,9 +445,39 @@ function buildDayItems(monthItem, dayStem){
+@@ -436,9 +436,39 @@ function buildDayItems(monthItem, dayStem){
  	});
  }
  
@@ -46,7 +40,7 @@
  		this.state = {
  			luckId: '',
  			yearId: '',
-@@ -459,6 +490,26 @@ class BaZiLuckFlowPanel extends Component{
+@@ -451,6 +481,26 @@ class BaZiLuckFlowPanel extends Component{
  		this.emitSelection = this.emitSelection.bind(this);
  	}
  
@@ -73,7 +67,7 @@
  	componentDidMount(){
  		if(!this.props.fullValue && this.props.onLoad){
  			this.props.onLoad();
-@@ -496,7 +547,7 @@ class BaZiLuckFlowPanel extends Component{
+@@ -488,7 +538,7 @@ class BaZiLuckFlowPanel extends Component{
  
  	resetSelection(value){
  		const dayStem = this.getDayStem(value);
@@ -82,7 +76,7 @@
  		// 「今天」按本盘时区的钟面(不在本盘时区的电脑上,本机日期可能已差一天)
  		const zone = this.props.jieqiParams && this.props.jieqiParams.zone;
  		const now = DateTime.wallClockForChart(zone);
-@@ -509,11 +560,11 @@ class BaZiLuckFlowPanel extends Component{
+@@ -501,11 +551,11 @@ class BaZiLuckFlowPanel extends Component{
  			}
  			return flowYear >= item.startYear && flowYear < addDisplayYears(item.startYear, 10);
  		}) || luckItems[0];
@@ -97,7 +91,7 @@
  		const day = days.find((item)=>item.date && item.date.getFullYear() === now.getFullYear() && item.date.getMonth() === now.getMonth() && item.date.getDate() === now.getDate()) || days[0];
  		this.setState({
  			luckId: luck ? luck.id : '',
-@@ -529,18 +580,20 @@ class BaZiLuckFlowPanel extends Component{
+@@ -521,18 +571,20 @@ class BaZiLuckFlowPanel extends Component{
  	}
  
  	emitSelection(){
@@ -122,7 +116,7 @@
  		const day = dayItems.find((item)=>item.id === this.state.dayId) || dayItems[0];
  		const isSmall = luck && luck.type === 'small';
  		this.props.onSelectionChange({
-@@ -558,15 +611,15 @@ class BaZiLuckFlowPanel extends Component{
+@@ -550,15 +602,15 @@ class BaZiLuckFlowPanel extends Component{
  			yearPillar: year ? ((isSmall && year.liunianPillar) ? year.liunianPillar : year.pillar) : null,
  			monthPillar: month && month.pillar ? month.pillar : null,
  			dayPillar: day && day.pillar ? day.pillar : null,
@@ -141,19 +135,18 @@
  		const year = yearItems.find((item)=>item.id === this.state.yearId) || yearItems[0];
  		return year && year.year ? year.year : null;
  	}
-@@ -656,6 +709,11 @@ class BaZiLuckFlowPanel extends Component{
+@@ -648,6 +700,10 @@ class BaZiLuckFlowPanel extends Component{
  
  	renderAxis(label, badge, items, selectedId, onClick, className){
  		const hasSelected = items.some((it)=>it.id === selectedId);
 +		const pick = (item)=>{
-+			markInteractionStart('bazi');
 +			this._userFlowClick = true;
 +			onClick(item);
 +		};
  		return (
  			<div className={`horosa-bazi-flow-row ${className || ''}`}>
  				<div className="horosa-bazi-flow-label">
-@@ -663,8 +721,8 @@ class BaZiLuckFlowPanel extends Component{
+@@ -655,8 +711,8 @@ class BaZiLuckFlowPanel extends Component{
  					{badge ? <span>{badge}</span> : null}
  				</div>
  				<div className="horosa-bazi-flow-axis" role="radiogroup" aria-label={label}
@@ -164,7 +157,7 @@
  				</div>
  			</div>
  		);
-@@ -724,13 +782,13 @@ class BaZiLuckFlowPanel extends Component{
+@@ -716,13 +772,13 @@ class BaZiLuckFlowPanel extends Component{
  			);
  		}
  		const dayStem = this.getDayStem(value);
@@ -182,7 +175,7 @@
  		const day = dayItems.find((item)=>item.id === this.state.dayId) || dayItems[0];
  		return (
  			<div
-@@ -738,9 +796,9 @@ class BaZiLuckFlowPanel extends Component{
+@@ -730,9 +786,9 @@ class BaZiLuckFlowPanel extends Component{
  				style={{ maxHeight: typeof height === 'number' ? height - 22 : undefined }}
  			>
  				{this.renderAxis('大运', '起运', luckItems, luck ? luck.id : '', (item)=>{
@@ -195,7 +188,7 @@
  					this.setState({
  						luckId: item.id,
  						yearId: years[0] ? years[0].id : '',
-@@ -749,8 +807,8 @@ class BaZiLuckFlowPanel extends Component{
+@@ -741,8 +797,8 @@ class BaZiLuckFlowPanel extends Component{
  					}, this.emitSelection);
  				})}
  				{this.renderAxis('流年', '', yearItems, year ? year.id : '', (item)=>{
@@ -206,7 +199,7 @@
  					this.setState({
  						yearId: item.id,
  						monthId: months[0] ? months[0].id : '',
-@@ -761,7 +819,7 @@ class BaZiLuckFlowPanel extends Component{
+@@ -753,7 +809,7 @@ class BaZiLuckFlowPanel extends Component{
  					});
  				})}
  				{this.renderAxis('流月', '', monthItems, month ? month.id : '', (item)=>{

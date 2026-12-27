@@ -23,13 +23,12 @@
  // ③ 遁甲 stage-1:/nongli/time + /jieqi/year 种子 —— 两段式技法的第一段是纯历法计算,
  //    提前付掉后用户点开遁甲时 pan 的输入即时可得。
  registerDataWarmTask('dunjia:stage1', (fields)=>
-@@ -36,6 +45,9 @@ registerDataWarmTask('dunjia:stage1', (fields)=>
+@@ -36,6 +45,8 @@ registerDataWarmTask('dunjia:stage1', (fields)=>
  registerDataWarmTask('taiyi:stage1', (fields)=>
  	import('../components/taiyi/TaiYiMain').then((m)=>m.warmTaiYiStage1(fields)));
  
 +registerDataWarmTask('jieqi:year', (fields)=>
 +	import('../components/jieqi/JieQiChartsMain').then((m)=>m.warmJieqiYear(fields)));
-+
+ 
  /** 供 pages/index.js 调:按登记序把注册表铺成 scheduleDataWarmGroup 的任务数组。 */
  export function buildDataWarmTasks(fields, chartObj){
- 	return buildRegisteredDataWarmTasks(fields, chartObj);

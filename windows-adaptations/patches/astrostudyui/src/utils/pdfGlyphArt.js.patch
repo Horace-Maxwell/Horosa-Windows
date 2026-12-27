@@ -1,0 +1,16 @@
+--- a/astrostudyui/src/utils/pdfGlyphArt.js
++++ b/astrostudyui/src/utils/pdfGlyphArt.js
+@@ -8,10 +8,10 @@ export const PDF_ART_EM = 128;          // 一个字画多大(像素):10.5 磅
+ export const PDF_ART_MAX = 600;         // 一份文件最多画这么多个不同的字(再多的照旧落成方框),挡住异常输入
+ const ASCENT = 1.02;                    // 基线以上 / 以下留多高(以字号为单位):带上下附标的字与表情也不裁
+ const DESCENT = 0.36;
+-const HAN = "'HorosaRareCJK','PingFang SC','Hiragino Sans GB','Songti SC','Apple Symbols','Apple Color Emoji',sans-serif";
++const HAN = "'HorosaRareCJK','Microsoft YaHei','SimSun','Segoe UI Symbol','Segoe UI Emoji',sans-serif";
+ // 西里尔等字母文字用西文字体(中文字体里的是全角,字距散开);行星 / 星座 / 卦象符号用符号字体(中文字体里的偏小偏淡)
+-const LETTERS = "'Helvetica Neue',Helvetica,Arial,'PingFang SC',sans-serif";
+-const SYMBOLS = "'Apple Symbols','STIXGeneral','PingFang SC','Apple Color Emoji',sans-serif";
++const LETTERS = "Arial,'Segoe UI','Microsoft YaHei',sans-serif";
++const SYMBOLS = "'Segoe UI Symbol','Microsoft YaHei','Segoe UI Emoji',sans-serif";
+ // 行星、星座、卦象这一段符号
+ const isSign = (cp)=>cp >= 0x2600 && cp <= 0x26FF;
+ function familyOf(text){

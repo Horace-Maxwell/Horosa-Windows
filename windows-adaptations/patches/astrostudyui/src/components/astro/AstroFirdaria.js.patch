@@ -6,8 +6,8 @@
 -import {randomStr} from '../../utils/helper';
  import * as AstroConst from '../../constants/AstroConst';
  import * as AstroText from '../../constants/AstroText';
- import * as AstroHelper from './AstroHelper';
-@@ -10,6 +9,7 @@ import { isMeaningEnabled, wrapWithMeaning, } from './AstroMeaningPopover';
+ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText, } from '../../utils/planetHouseInfo';
+@@ -9,6 +8,7 @@ import { isMeaningEnabled, wrapWithMeaning, } from './AstroMeaningPopover';
  import styles from '../../css/styles.less';
  import { XQTable as Table, XQSideNote } from '../xq-ui';
  import { getFirdariaInterp } from '../../utils/firdariaInterp';
@@ -15,7 +15,7 @@
  
  class AstroFirdaria extends Component{
  
-@@ -52,6 +52,12 @@ class AstroFirdaria extends Component{
+@@ -51,6 +51,12 @@ class AstroFirdaria extends Component{
  			this.showMeaning = this.showMeaning.bind(this);
  		}
  
@@ -28,7 +28,7 @@
  	showMeaning(){
  		return isMeaningEnabled(this.props.showAstroMeaning);
  	}
-@@ -94,7 +100,7 @@ class AstroFirdaria extends Component{
+@@ -93,7 +99,7 @@ class AstroFirdaria extends Component{
  
  	genFirdariaDom(ds){
  		let dom = (

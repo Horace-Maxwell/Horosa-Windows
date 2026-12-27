@@ -3,6 +3,11 @@ import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 
 import { XQTabs as Tabs, XQSpin } from '../xq-ui';
 import { randomStr } from '../../utils/helper';
+import QuickDockBar from '../common/QuickDockBar';
+import { CNYIBU_SUBTABS } from '../../constants/SubTabRegistry';
+import { switchSubTab } from '../../utils/subTabSwitch';
+import { FreezeSubTab } from '../comp/FreezeInactive';
+import { registerStepPrefetcher, unregisterStepPrefetcher } from '../../utils/stepPrefetch';
 import { makeHealingFactory } from '../../utils/lazyBoundary';
 // 十子技法组件级 lazy(照下方 guice 四件既有范式):进「卜·其他」只拉壳+当前子页,
 // 其余子页首次点击才拉(idle 预取与悬停预取照旧);ref 经 React.lazy 透传,dock 判空自动降级。
@@ -23,16 +28,13 @@ const XiaoLiuRenMain = React.lazy(makeHealingFactory(() => import(/* webpackChun
 const XiaoChengTuMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "xiaochengtu-main" */ '../xiaochengtu/XiaoChengTuMain')));
 const FeiGongMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "feigong-main" */ '../feigong/FeiGongMain')));
 const LingQiMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "lingqi-main" */ '../lingqi/LingQiMain')));
-import QuickDockBar from '../common/QuickDockBar';
-import { FreezeSubTab } from '../comp/FreezeInactive';
-import { registerStepPrefetcher, unregisterStepPrefetcher } from '../../utils/stepPrefetch';
-import { CNYIBU_SUBTABS } from '../../constants/SubTabRegistry';
+const LingQianMain = React.lazy(makeHealingFactory(() => import(/* webpackChunkName: "lingqian-main" */ '../lingqian/LingQianMain')));
 
 
 const TabPane = Tabs.TabPane;
 // 合法子页签集合的单一真值源在 constants/SubTabRegistry(导航层同源)。
 const CNYIBU_VALID_TABS = CNYIBU_SUBTABS;
-const CNYIBU_PREFETCH_TABS = new Set(['huangji', 'taixuan', 'shenyishu']);
+const CNYIBU_PREFETCH_TABS = new Set(['huangji', 'shenyishu']);
 
 function getRuntimeCnYiBuTab(){
 	if(typeof window === 'undefined'){
@@ -110,6 +112,9 @@ class CnYiBuMain extends Component{
 				},
 				lingqi:{
 					fun: null
+				},
+				lingqian:{
+					fun: null
 				}
 			},
 		};
@@ -129,6 +134,7 @@ class CnYiBuMain extends Component{
 			shenyishu: createRef(),
 			geomancy: createRef(),
 			lingqi: createRef(),
+			lingqian: createRef(),
 		};
 
 		this.changeTab = this.changeTab.bind(this);
@@ -150,20 +156,10 @@ class CnYiBuMain extends Component{
 	changeTab(key){
 		setRuntimeCnYiBuTab(key);
 		let hook = this.state.hook;
-		this.setState({
-			currentTab: key,
-		}, ()=>{
+		switchSubTab(this, key, ()=>{
 			if(hook[key].fun){
 				hook[key].fun(this.props.fields, this.props.chart);
 			}
-			if(this.props.dispatch){
-				this.props.dispatch({
-					type: 'astro/save',
-					payload: {
-						currentSubTab: key,
-					}
-				});
-			}	
 		});
 	}
 
@@ -171,27 +167,17 @@ class CnYiBuMain extends Component{
 		this.unmounted = false;
 		// 首渲时子页 ref 尚未挂上,取不到 getQuickDockConfig;挂载后补一拍让 dock 内容就位
 		this.forceUpdate();
-		this._stepPrefetcher = (steppedFields)=>{
-			try{
-				const key = this.state.currentTab;
-				if(!CNYIBU_PREFETCH_TABS.has(key)){ return []; }
-				const inst = this.childRefs[key] && this.childRefs[key].current;
-				if(!inst || typeof inst.getStepPrefetchTasks !== 'function'){ return []; }
-				const tasks = inst.getStepPrefetchTasks(steppedFields);
-				return Array.isArray(tasks) ? tasks : [];
-			}catch(e){
-				return [];
-			}
+		this._stepPrefetcher = (fields)=>{
+			const key = this.state.currentTab;
+			const page = CNYIBU_PREFETCH_TABS.has(key) && this.childRefs[key] ? this.childRefs[key].current : null;
+			return page && page.getStepPrefetchTasks ? page.getStepPrefetchTasks(fields) : [];
 		};
 		registerStepPrefetcher('cnyibu', this._stepPrefetcher);
 	}
 
 	componentWillUnmount(){
 		this.unmounted = true;
-		if(this._stepPrefetcher){
-			unregisterStepPrefetcher('cnyibu', this._stepPrefetcher);
-			this._stepPrefetcher = null;
-		}
+		unregisterStepPrefetcher('cnyibu', this._stepPrefetcher);
 	}
 
 	componentDidUpdate(prevProps){
@@ -311,215 +297,216 @@ class CnYiBuMain extends Component{
 				>
 					<TabPane tab="宿盘" key="suzhan">
 						<FreezeSubTab active={tab === 'suzhan'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<SuZhanMain 
-									ref={this.attachChildRef('suzhan')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									chartDisplay={this.props.chartDisplay}
-									planetDisplay={this.props.planetDisplay}
-									hook={this.state.hook.suzhan}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<SuZhanMain 
+								ref={this.attachChildRef('suzhan')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								chartDisplay={this.props.chartDisplay}
+								planetDisplay={this.props.planetDisplay}
+								hook={this.state.hook.suzhan}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 
 					<TabPane tab="金口诀" key="jinkou">
 						<FreezeSubTab active={tab === 'jinkou'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<JinKouMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('jinkou')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.jinkou}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<JinKouMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('jinkou')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.jinkou}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="统摄法" key="tongshefa">
 						<FreezeSubTab active={tab === 'tongshefa'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<TongSheFaMain
-									ref={this.attachChildRef('tongshefa')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.tongshefa}
-									dispatch={this.props.dispatch}
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<TongSheFaMain
+								ref={this.attachChildRef('tongshefa')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.tongshefa}
+								dispatch={this.props.dispatch}
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="皇极经世" key="huangji">
 						<FreezeSubTab active={tab === 'huangji'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<HuangJiMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('huangji')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.huangji}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<HuangJiMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('huangji')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.huangji}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="五兆" key="wuzhao">
 						<FreezeSubTab active={tab === 'wuzhao'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<WuZhaoMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('wuzhao')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.wuzhao}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<WuZhaoMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('wuzhao')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.wuzhao}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="太玄" key="taixuan">
 						<FreezeSubTab active={tab === 'taixuan'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<TaiXuanMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('taixuan')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.taixuan}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<TaiXuanMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('taixuan')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.taixuan}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="皇极轨策" key="guice">
 						<FreezeSubTab active={tab === 'guice'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<GuiceMain
-									ref={this.attachChildRef('guice')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.guice}
-									dispatch={this.props.dispatch}
-									onResultChange={this.refreshDock}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<GuiceMain
+								ref={this.attachChildRef('guice')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.guice}
+								dispatch={this.props.dispatch}
+								onResultChange={this.refreshDock}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="小六壬" key="xiaoliuren">
 						<FreezeSubTab active={tab === 'xiaoliuren'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<XiaoLiuRenMain
-									ref={this.attachChildRef('xiaoliuren')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.xiaoliuren}
-									dispatch={this.props.dispatch}
-									onResultChange={this.refreshDock}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<XiaoLiuRenMain
+								ref={this.attachChildRef('xiaoliuren')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.xiaoliuren}
+								dispatch={this.props.dispatch}
+								onResultChange={this.refreshDock}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="小成图" key="xiaochengtu">
 						<FreezeSubTab active={tab === 'xiaochengtu'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<XiaoChengTuMain
-									ref={this.attachChildRef('xiaochengtu')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.xiaochengtu}
-									dispatch={this.props.dispatch}
-									onResultChange={this.refreshDock}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<XiaoChengTuMain
+								ref={this.attachChildRef('xiaochengtu')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.xiaochengtu}
+								dispatch={this.props.dispatch}
+								onResultChange={this.refreshDock}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="飞宫小奇门" key="feigong">
 						<FreezeSubTab active={tab === 'feigong'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<FeiGongMain
-									ref={this.attachChildRef('feigong')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.feigong}
-									dispatch={this.props.dispatch}
-									onResultChange={this.refreshDock}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<FeiGongMain
+								ref={this.attachChildRef('feigong')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.feigong}
+								dispatch={this.props.dispatch}
+								onResultChange={this.refreshDock}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="荆诀" key="jingjue">
 						<FreezeSubTab active={tab === 'jingjue'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<JingJueMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('jingjue')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.jingjue}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<JingJueMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('jingjue')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.jingjue}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 					<TabPane tab="神易数" key="shenyishu">
 						<FreezeSubTab active={tab === 'shenyishu'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<ShenYiShuMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('shenyishu')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.shenyishu}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<ShenYiShuMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('shenyishu')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.shenyishu}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 
 					<TabPane tab="地占" key="geomancy">
 						<FreezeSubTab active={tab === 'geomancy'}>{() => (
-							<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
-								<GeomancyMain
-									onResultChange={this.refreshDock}
-									ref={this.attachChildRef('geomancy')}
-									value={this.props.chart}
-									height={contentHeight}
-									fields={this.props.fields}
-									hook={this.state.hook.geomancy}
-									dispatch={this.props.dispatch}
-									hideQuickDock
-								/>
-							</Suspense>
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<GeomancyMain
+								onResultChange={this.refreshDock}
+								ref={this.attachChildRef('geomancy')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.geomancy}
+								dispatch={this.props.dispatch}
+								hideQuickDock
+							/>
+						</Suspense>
 						)}</FreezeSubTab>
 					</TabPane>
 
 					<TabPane tab="灵棋经" key="lingqi">
+						<FreezeSubTab active={tab === 'lingqi'}>{() => (
 						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
 							<LingQiMain
 								ref={this.attachChildRef('lingqi')}
@@ -532,6 +519,24 @@ class CnYiBuMain extends Component{
 								hideQuickDock
 							/>
 						</Suspense>
+						)}</FreezeSubTab>
+					</TabPane>
+
+					<TabPane tab="灵签" key="lingqian">
+						<FreezeSubTab active={tab === 'lingqian'}>{() => (
+						<Suspense fallback={<div className="horosa-guice-loading"><XQSpin size="small" /> 载入中</div>}>
+							<LingQianMain
+								ref={this.attachChildRef('lingqian')}
+								value={this.props.chart}
+								height={contentHeight}
+								fields={this.props.fields}
+								hook={this.state.hook.lingqian}
+								dispatch={this.props.dispatch}
+								onResultChange={this.refreshDock}
+								hideQuickDock
+							/>
+						</Suspense>
+						)}</FreezeSubTab>
 					</TabPane>
 
 				</Tabs>

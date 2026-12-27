@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/__tests__/commandCoverage.contract.test.js
 +++ b/astrostudyui/src/utils/__tests__/commandCoverage.contract.test.js
-@@ -87,10 +87,20 @@ describe('快捷键', ()=>{
+@@ -108,10 +108,20 @@ describe('快捷键', ()=>{
  		expect(dup).toEqual(['mod+s']);
  	});
  	it('系统菜单里的页面命令:命令号在表里,快捷键逐条一致,菜单文案 = 命令名', ()=>{

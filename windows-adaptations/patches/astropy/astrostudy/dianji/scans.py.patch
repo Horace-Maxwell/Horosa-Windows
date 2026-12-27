@@ -1,6 +1,6 @@
 --- a/astropy/astrostudy/dianji/scans.py
 +++ b/astropy/astrostudy/dianji/scans.py
-@@ -42,7 +42,14 @@ def _ssl_context():
+@@ -48,7 +48,14 @@ def _ssl_context():
              return None
  
  
@@ -16,7 +16,7 @@
  
  
  class ScanError(Exception):
-@@ -51,6 +58,8 @@ class ScanError(Exception):
+@@ -57,6 +64,8 @@ class ScanError(Exception):
  
  def cache_root() -> str:
      base = os.environ.get("HOROSA_DATA_DIR")
@@ -25,12 +25,21 @@
      if not base:
          home = os.path.expanduser("~")
          base = os.path.join(home, "Library", "Caches", "Horosa") if home and home != "~" else "/tmp"
-@@ -174,7 +183,7 @@ def _http_get(url: str) -> bytes:
-             _NET_LAST[0] = time.monotonic()
+@@ -257,7 +266,7 @@ class _Lane:
+                 conn.close()
+                 conn = None
+             if conn is None:
+-                conn = self.conns[parts.netloc] = http.client.HTTPSConnection(parts.netloc, timeout=30, context=_SSL_CTX)
++                conn = self.conns[parts.netloc] = http.client.HTTPSConnection(parts.netloc, timeout=30, context=_ssl_ctx())
+                 fresh = True
              try:
-                 req = urllib.request.Request(url, headers={"User-Agent": UA})
--                with urllib.request.urlopen(req, timeout=30, context=_SSL_CTX) as r:
-+                with urllib.request.urlopen(req, timeout=30, context=_ssl_ctx()) as r:
-                     return r.read()
-             except urllib.error.HTTPError as e:
-                 if e.code in (429, 503) and attempt == 0:
+                 conn.request("GET", path, headers={"User-Agent": UA})
+@@ -291,7 +300,7 @@ def _proxied(host: str) -> bool:
+ def _urllib_get(url: str) -> tuple[int, dict, bytes]:
+     req = urllib.request.Request(url, headers={"User-Agent": UA})
+     try:
+-        with urllib.request.urlopen(req, timeout=30, context=_SSL_CTX) as r:
++        with urllib.request.urlopen(req, timeout=30, context=_ssl_ctx()) as r:
+             return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read()
+     except urllib.error.HTTPError as e:
+         return e.code, {k.lower(): v for k, v in (e.headers.items() if e.headers else [])}, b""

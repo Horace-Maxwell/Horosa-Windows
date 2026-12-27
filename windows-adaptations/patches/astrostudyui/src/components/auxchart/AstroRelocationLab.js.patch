@@ -1,111 +1,103 @@
 --- a/astrostudyui/src/components/auxchart/AstroRelocationLab.js
 +++ b/astrostudyui/src/components/auxchart/AstroRelocationLab.js
-@@ -24,6 +24,8 @@ import {
- } from '../astro/AstroHelper';
- import { unwrapResult, astroSymbol, signName, fmtNum, fmtDegree, chartParams, chartRequestKey, cardStyle, SmallTable, parkLoadFailure, clearLoadFailure, loadParked, requestDerived } from '../astro/AstroExtraCommon';
- import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
+@@ -31,6 +31,8 @@ import { registerLab } from './labStepPrefetch';
+ import { LabTable, lonCell, planetName, pointCell, rowLon } from './auxTableCells';
+ import { relocationSnapshotSpecialty, withNatalPlanetSign, RELOCATION_ANGLE_IDS as ANGLE_IDS, relocationAnglesOf as anglesOf } from '../../utils/derivedAstroLabs';
+ import { keepRequestScope } from '../../utils/requestPriority';
 +import { markPanelReady } from '../../utils/perfMark';
-+import { FreezeSubTab } from '../comp/FreezeInactive';
++import { createTabGate, GatedPane } from '../comp/TabGate';
  
  const TabPane = XQTabs.TabPane;
  
-@@ -80,12 +82,18 @@ class AstroRelocationLab extends Component{
- 			loading: false,
+@@ -87,6 +89,7 @@ class AstroRelocationLab extends Component{
  			result: null,
  			requestKey: '',
-+			sideTab: '1',
  		};
++		this.tabs = createTabGate('0');
  		this.load = this.load.bind(this);
  		this.handleGeoOk = this.handleGeoOk.bind(this);
  		this.renderContentPanel = this.renderContentPanel.bind(this);
- 		this.handleSnapshotPrepareRequest = this.handleSnapshotPrepareRequest.bind(this);
- 		this.handleExtrasSettingsChanged = this.handleExtrasSettingsChanged.bind(this);
-+		this.changeSideTab = this.changeSideTab.bind(this);
-+	}
-+
-+	changeSideTab(key){
-+		this.setState({ sideTab: key });
- 	}
- 
- 	componentDidMount(){
-@@ -175,7 +183,9 @@ class AstroRelocationLab extends Component{
+@@ -193,7 +196,7 @@ class AstroRelocationLab extends Component{
  			if(!this._mounted || seq !== this._loadSeq) return;
  			const res = unwrapResult(data) || {};
  			clearLoadFailure(this);
 -			this.setState({result: res, resultSig, loading: false, requestKey: key, loadError: ''});
-+			this.setState({result: res, resultSig, loading: false, requestKey: key, loadError: ''}, ()=>{
-+				markPanelReady('auxchart');
-+			});
++			this.setState({result: res, resultSig, loading: false, requestKey: key, loadError: ''}, ()=>markPanelReady('auxchart'));
+ 			if(this.relocKey() !== key){ return; }   // 取数途中换了盘 / 换了地点:随后会按新的重取,这一份不存(否则旧盘的正文记到新盘名下)
  			// 出盘即存(整张重置盘 + [重置盘] 专属段):这一刻起导出 / 挂载 / 存案读到的就是这张盘,不留上一张;
  			// 按重置地点算的 [盘面细节] / [古典格局] 已按同一口径取过就一并写入,否则取回后补写(导出前会等它)。
- 			const relocParams = this.relocParams();
-@@ -317,8 +327,9 @@ class AstroRelocationLab extends Component{
- 	renderContentPanel(chartObj, fields, tabHeight){
+@@ -336,11 +339,14 @@ class AstroRelocationLab extends Component{
+ 	renderContentPanel(chartObj, fields, tabHeight, pending){
  		return (
- 			<div className="horosa-inspector-panel horosa-astro-content-panel">
--				<XQTabs defaultActiveKey="1" tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs">
-+				<XQTabs activeKey={this.state.sideTab} onChange={this.changeSideTab} tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs">
+ 			<div className="horosa-inspector-panel horosa-astro-content-panel"><HoldFrame ready={!!chartObj} pending={pending} who={chartPerson(this.props.value)}>
+-				<XQTabs defaultActiveKey="0" tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs xq-ger-tabs">
++				<XQTabs defaultActiveKey="0" onChange={this.tabs.show} tabPosition='top' className="horosa-inspector-tabs horosa-content-tabs xq-ger-tabs">
+ 					<TabPane tab="四角" key="0">
++						<GatedPane gate={this.tabs} id="0">{()=>(
+ 						<Pane>{this.renderAngleCompare(chartObj)}{this.renderHouses(chartObj)}</Pane>
++						)}</GatedPane>
+ 					</TabPane>
  					<TabPane tab="信息" key="1">
-+						<FreezeSubTab active={this.state.sideTab === '1'}>{()=>(
++						<GatedPane gate={this.tabs} id="1">{()=>(
  						<AstroInfo mode="summary" height={tabHeight}
  							value={chartObj} fields={fields}
  							planetDisplay={this.props.planetDisplay}
-@@ -326,8 +337,10 @@ class AstroRelocationLab extends Component{
+@@ -348,8 +354,10 @@ class AstroRelocationLab extends Component{
  							showAstroMeaning={this.props.showAstroMeaning}
  							showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
  						/>
-+						)}</FreezeSubTab>
++						)}</GatedPane>
  					</TabPane>
  					<TabPane tab="相位" key="2">
-+						<FreezeSubTab active={this.state.sideTab === '2'}>{()=>(
++						<GatedPane gate={this.tabs} id="2">{()=>(
  						<AstroAspect
  							value={chartObj} height={tabHeight}
  							lotsDisplay={this.props.lotsDisplay}
-@@ -335,8 +348,10 @@ class AstroRelocationLab extends Component{
+@@ -357,8 +365,10 @@ class AstroRelocationLab extends Component{
  							showPlanetHouseInfo={this.props.showPlanetHouseInfo}
  							showAstroMeaning={this.props.showAstroMeaning}
  						/>
-+						)}</FreezeSubTab>
++						)}</GatedPane>
  					</TabPane>
  					<TabPane tab="行星" key="3">
-+						<FreezeSubTab active={this.state.sideTab === '3'}>{()=>(
++						<GatedPane gate={this.tabs} id="3">{()=>(
  						<div className="horosa-planet-with-lots" style={{ height: tabHeight }}>
  							<AstroPlanet
  								value={chartObj}
-@@ -349,8 +364,10 @@ class AstroRelocationLab extends Component{
+@@ -371,8 +381,10 @@ class AstroRelocationLab extends Component{
  								<AstroLots value={chartObj} fill={true} showAstroMeaning={this.props.showAstroMeaning}/>
  							</div>
  						</div>
-+						)}</FreezeSubTab>
++						)}</GatedPane>
  					</TabPane>
  					<TabPane tab="古典" key="4">
-+						<FreezeSubTab active={this.state.sideTab === '4'}>{()=>(
++						<GatedPane gate={this.tabs} id="4">{()=>(
  						<div style={{ height: tabHeight, overflowY: 'auto', overflowX: 'hidden' }}>
  							<AstroInfo mode="classical" height={tabHeight}
  								value={chartObj} fields={fields}
-@@ -360,20 +377,25 @@ class AstroRelocationLab extends Component{
+@@ -382,20 +394,25 @@ class AstroRelocationLab extends Component{
  								showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
  							/>
  						</div>
-+						)}</FreezeSubTab>
++						)}</GatedPane>
  					</TabPane>
  					<TabPane tab="可能性" key="5">
-+						<FreezeSubTab active={this.state.sideTab === '5'}>{()=>(
++						<GatedPane gate={this.tabs} id="5">{()=>(
  						<AstroPredictPlanetSign height={tabHeight}
  							value={chartObj} fields={fields}
  							planetDisplay={this.props.planetDisplay}
  							showPlanetHouseInfo={this.props.showPlanetHouseInfo}
  						/>
-+						)}</FreezeSubTab>
++						)}</GatedPane>
  					</TabPane>
  					<TabPane tab="格局" key="6">
-+						<FreezeSubTab active={this.state.sideTab === '6'}>{()=>(
++						<GatedPane gate={this.tabs} id="6">{()=>(
  						<AstroAnalysisLab
  							value={chartObj}
  							height={tabHeight}
  							voidClassical={this.props.voidClassical}   /* 宿主链补传(格局页空亡古典义 / 仅本垣擢升互容) */
  						/>
-+						)}</FreezeSubTab>
++						)}</GatedPane>
  					</TabPane>
  				</XQTabs>
- 			</div>
+ 			</HoldFrame></div>

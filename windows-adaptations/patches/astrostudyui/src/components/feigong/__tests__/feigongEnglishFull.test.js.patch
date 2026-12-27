@@ -1,0 +1,31 @@
+--- a/astrostudyui/src/components/feigong/__tests__/feigongEnglishFull.test.js
++++ b/astrostudyui/src/components/feigong/__tests__/feigongEnglishFull.test.js
+@@ -13,6 +13,10 @@ import { GAN, ZHI } from '../core/feigongConst';
+ window.matchMedia = window.matchMedia || (()=>({ matches: false, addListener(){}, removeListener(){}, addEventListener(){}, removeEventListener(){} }));
+ const ASKS = ['求财', '官司', '失物', '婚姻', '功名', ''];
+ const flush = ()=>new Promise((r)=>setTimeout(r, 0));
++function draw(inst, el){
++	inst.setState = (patch)=>{ inst.state = { ...inst.state, ...patch }; act(()=>{ ReactDOM.render(inst.render(), el); }); };
++	inst.setState({});
++}
+ 
+ async function walk(bad, n = 12){
+ 	const left = {};
+@@ -27,7 +31,7 @@ async function walk(bad, n = 12){
+ 		const el = document.createElement('div');
+ 		el.setAttribute('data-horosa-i18n', 'cnyibu');
+ 		document.body.appendChild(el);
+-		act(()=>{ ReactDOM.render(inst.render(), el); });
++		draw(inst, el);
+ 		el.querySelectorAll('.ant-tabs-tab').forEach((t)=>{ act(()=>{ t.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); });
+ 		await flush();
+ 		await flush();
+@@ -70,7 +74,7 @@ it('简体界面一字不改', async ()=>{
+ 	inst.state = { ...inst.state, ju: buildJu({ zhi: '子', dayGan: '丙', dayZhi: '申' }), inputs: { ...inst.state.inputs, mingAge: 35, liuYueMonth: 1 } };
+ 	const el = document.createElement('div');
+ 	document.body.appendChild(el);
+-	act(()=>{ ReactDOM.render(inst.render(), el); });
++	draw(inst, el);
+ 	el.querySelectorAll('.ant-tabs-tab').forEach((t)=>{ act(()=>{ t.dispatchEvent(new MouseEvent('click', { bubbles: true })); }); });
+ 	await flush();
+ 	const text = el.textContent;

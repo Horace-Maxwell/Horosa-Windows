@@ -165,6 +165,10 @@ def update(old, new):
             by_hand.append(f"{path}: removed from the shared source, but changed here")
         elif os.path.isfile(full(path)):
             os.remove(full(path))
+            folder = os.path.dirname(full(path))
+            while not os.listdir(folder):
+                os.rmdir(folder)
+                folder = os.path.dirname(folder)
     with open(BASE, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(new + "\n")
     print(f"{len(moved)} files moved to {new}")

@@ -1,6 +1,6 @@
 --- a/start_horosa_local.sh
 +++ b/start_horosa_local.sh
-@@ -775,11 +775,13 @@ _rc_backend=0; wait "${_rc_backend_pid}" || _rc_backend=$?
+@@ -797,11 +797,13 @@ _rc_backend=0; wait "${_rc_backend_pid}" || _rc_backend=$?
  if [ "${_rc_chart}" != "0" ]; then
    diag_log "blocked: port ${CHART_PORT} still in use after reclaim -> exit 3 (retryable)"
    echo "port ${CHART_PORT} is already in use."
@@ -14,7 +14,7 @@
    exit 3
  fi
  
-@@ -975,7 +977,7 @@ pid_alive() {
+@@ -997,7 +999,7 @@ pid_alive() {
  # Python 组装/Python spawn 之后才出生(账本实测 ~468ms)。此处把 Java 组装+spawn 提到
  # 最前(其全部前置=pid/端口回收+java/python resolve+trap,均已就绪),前端检查与 Python
  # 组装转到 Java 出生之后进行 —— 纯重排零语义变化;失败路径由既有 trap cleanup_on_fail 兜。
@@ -23,7 +23,7 @@
    HOROSA_DESKTOP_MONGO_OPTIONAL="${DESKTOP_MONGO_OPTIONAL}" \
    HOROSA_DESKTOP_MONGO_SKIP_PING="${DESKTOP_MONGO_SKIP_PING}" \
    HOROSA_MONGO_FALLBACK_DIR="${MONGO_FALLBACK_DIR}" \
-@@ -1114,11 +1116,11 @@ else
+@@ -1136,11 +1138,11 @@ else
  fi
  ledger_log sh.fe_check_done
  
@@ -37,7 +37,7 @@
  launch_detached "${PY_LOG}" "${PYTHON_LAUNCH_CMD[@]}" >"${PY_PID_FILE}"
  if ! pid_alive "${PY_PID_FILE}"; then
    diag_log "python launch FAILED: pid 文件为空/进程未存活 (pidfile='$(cat "${PY_PID_FILE}" 2>/dev/null || echo "<unreadable>")', 日志目录可写? 磁盘?)"
-@@ -1140,8 +1142,8 @@ READY_STALL_SECS="${HOROSA_READY_STALL_SECS:-90}"
+@@ -1162,8 +1164,8 @@ READY_STALL_SECS="${HOROSA_READY_STALL_SECS:-90}"
  READY_TOTAL_CAP_SECS="${HOROSA_READY_TOTAL_CAP_SECS:-900}"
  _progress_fingerprint() {
    local pyb jab pyc jac ll pypid japid
@@ -48,7 +48,7 @@
    pypid="$(cat "${PY_PID_FILE}" 2>/dev/null || true)"
    japid="$(cat "${JAVA_PID_FILE}" 2>/dev/null || true)"
    pyc=""
-@@ -1277,6 +1279,7 @@ if [ "${ready}" -ne 1 ]; then
+@@ -1299,6 +1301,7 @@ if [ "${ready}" -ne 1 ]; then
    bind_err_re='Address already in use|Errno 48|BindException|Port [0-9]+ was already in use'
    if grep -Eq "${bind_err_re}" < <(tail -n 160 "${PY_LOG}" 2>/dev/null || true; tail -n 160 "${JAVA_LOG}" 2>/dev/null || true); then
      diag_log "===== run end (failed: port bind conflict, exit 3 retryable) ====="
@@ -56,7 +56,7 @@
      exit 3
    fi
    diag_log "===== run end (failed) ====="
-@@ -1375,3 +1378,11 @@ echo "html:     ${HTML_PATH}"
+@@ -1397,3 +1400,11 @@ echo "html:     ${HTML_PATH}"
  echo "logs:     ${LOG_DIR}"
  echo ""
  echo "stop:     ${ROOT}/stop_horosa_local.sh"

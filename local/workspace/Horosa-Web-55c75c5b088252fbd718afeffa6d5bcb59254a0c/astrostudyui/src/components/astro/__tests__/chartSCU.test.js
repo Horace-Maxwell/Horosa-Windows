@@ -175,13 +175,10 @@ describe('盘面 sCU:量化中点盘 MidpointMain', ()=>{
 		planetDisplay: ['Sun'],
 		lotsDisplay: [],
 		showAstroMeaning: 0,
-		height: 760,
 		onChange: ()=>{},
 		fields: { zodiacal: { value: 0 } },
-		hidezodiacal: false,
-		hidehsys: false,
-		hidedateselector: false,
-		indiahsys: false,
+		nav: { view: 'Midpoint' },
+		loadError: '',
 	});
 
 	const scu = (c, nextProps)=> c.shouldComponentUpdate(nextProps, c.state);
@@ -209,9 +206,9 @@ describe('盘面 sCU:量化中点盘 MidpointMain', ()=>{
 		expect(scu(c, { ...c.props, fields: { zodiacal: { value: 1 } } })).toBe(true);
 	});
 
-	it('state 变(切右栏子页签)→ true(FreezeSubTab 受控化的前提)', ()=>{
+	it('state 变(切右栏页签)→ true', ()=>{
 		const c = new MidpointMain(baseProps());
-		expect(c.shouldComponentUpdate({ ...c.props }, { ...c.state, sideTab: '2' })).toBe(true);
+		expect(c.shouldComponentUpdate({ ...c.props }, { ...c.state, tab: 'aspects' })).toBe(true);
 	});
 
 	const MUT = {
@@ -219,12 +216,11 @@ describe('盘面 sCU:量化中点盘 MidpointMain', ()=>{
 		planetDisplay: ['Sun', 'Moon'],
 		lotsDisplay: ['PartOfFortune'],
 		showAstroMeaning: 1,
-		height: 600,
 		onChange: ()=>{},
-		hidezodiacal: true,
-		hidehsys: true,
-		hidedateselector: true,
-		indiahsys: true,
+		nav: { view: 'Midpoint' },
+		loadError: '没有取到',
+		wheelArt: 'classicWheel',
+		chartStyle: 1,
 	};
 	Object.keys(MUT).forEach((key)=>{
 		it(`prop「${key}」变 → true`, ()=>{

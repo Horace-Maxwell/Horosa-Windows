@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/xuanshi/XuanShiMain.js
 +++ b/astrostudyui/src/components/xuanshi/XuanShiMain.js
-@@ -6,6 +6,8 @@ import {
+@@ -7,6 +7,8 @@ import {
  	saveXuanShiState,
  } from '../../utils/xuanshiState';
  import { fetchSummary, fetchEvents, fetchDaily, fetchFigures } from '../../services/xuanshi';
@@ -9,7 +9,7 @@
  import XuanShiEvents from './XuanShiEvents';
  // 🔴 天象/地图两个子页必须懒加载,绝不可改回静态 import(与星运页同族病灶,2026-08-01 一并治理):
  //   两者各自 `import * as echarts from 'echarts'`,静态引它们就把 echarts(vendors-viz 1291KB,
-@@ -204,16 +206,21 @@ export default class XuanShiMain extends React.Component {
+@@ -218,16 +220,21 @@ export default class XuanShiMain extends React.Component {
  	async loadSummary() {
  		if (this.state.summary || this.state.summaryLoading) { return; }
  		this.setState({ summaryLoading: true, summaryErr: '' });

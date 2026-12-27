@@ -41,8 +41,8 @@
  ledger_mark('py.imports_done', t0=_PY_T0)
  
  # 请求级三段计时(HOROSA_PY_CHART_TIMING)并入启动账本:
-@@ -643,6 +670,16 @@ def _request_targets_kentang(req):
-     return (getattr(req, 'script_name', '') or '') in _KENTANG_MOUNTS
+@@ -656,6 +683,16 @@ def _request_is_boot_chart(req):
+     return not (getattr(req, 'script_name', '') or '') and (getattr(req, 'path_info', '') or '').rstrip('/') == '/boot_chart'
  
  
 +EARLY_GATE = threading.Event()
@@ -58,7 +58,7 @@
  _GATE_FIRST_WAIT_LOGGED = [False]
  
  
-@@ -689,11 +726,17 @@ def _startup_gate_tool():
+@@ -702,11 +739,17 @@ def _startup_gate_tool():
      req = cherrypy.request
      if req.method in ('GET', 'OPTIONS', 'HEAD'):
          return  # 探活/预检不碰计算与 sid_mode
@@ -77,7 +77,7 @@
          # 核心门 60 秒都没开 = warmup 挂死,兜底放行(同旧);开了就再给卜类段剩余的宽限
          if CORE_GATE.wait(timeout=60):
              _opened = _CORE_GATE_OPENED_AT[0]
-@@ -741,16 +784,16 @@ def _warmup_stage_pd():
+@@ -755,16 +798,16 @@ def _warmup_stage_pd():
          traceback.print_exc()
  
  
@@ -99,7 +99,7 @@
      except Exception:
          traceback.print_exc()
  
-@@ -786,6 +829,11 @@ def _warmup_stage_kentang():
+@@ -800,6 +843,11 @@ def _warmup_stage_kentang():
  
  
  def _run_warmups():
@@ -111,7 +111,7 @@
      _warm_real_astropy()
      # PD 段并入并行组(下方),不再恒串行前置 —— 串行档(trusted)保持旧序逐字节不变。
      # 并行安全性依据:①flatlib 线程本地 sidereal context + 裸调用点 set→use 相邻直线
-@@ -808,13 +856,20 @@ def _run_warmups():
+@@ -822,13 +870,20 @@ def _run_warmups():
      elif _par_env == '1':
          _parallel = True
      else:
@@ -134,7 +134,7 @@
          # 冷启/untrusted 并行档:四段真并行,门开时刻 sum(pd+3段) → max(4段)
          # (R3 三段并行已证 sum→max 大赢;PD ~370-570ms 原恒串行前置,并入再省一段)。
          _stages = (_warmup_stage_pd, _warmup_stage_core, _warmup_stage_india, _warmup_stage_kentang)
-@@ -843,6 +898,47 @@ def _run_warmups():
+@@ -857,6 +912,47 @@ def _run_warmups():
      # 门开绝对时刻显式化(改前基线里门开时刻要靠 warmup 末段推算)。
      ledger_mark('py.gate_open', t0=_PY_T0)
      STARTUP_GATE.set()
@@ -182,7 +182,7 @@
  
  
  if __name__ == '__main__':
-@@ -877,6 +973,7 @@ if __name__ == '__main__':
+@@ -891,6 +987,7 @@ if __name__ == '__main__':
      if not _warmup_sync:
          threading.Thread(target=_run_warmups, name='horosa-warmup', daemon=True).start()
      else:

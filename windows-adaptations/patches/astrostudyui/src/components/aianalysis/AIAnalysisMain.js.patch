@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/aianalysis/AIAnalysisMain.js
 +++ b/astrostudyui/src/components/aianalysis/AIAnalysisMain.js
-@@ -64,6 +64,8 @@ import { pruneHiddenHistorySelection as pruneHiddenHistorySelectionImpl, syncCon
+@@ -64,6 +64,8 @@ import { watchProviderProfiles as watchProviderProfilesImpl, pruneHiddenHistoryS
  import { renderMaterialModal as renderMaterialModalImpl, renderTemplateModal as renderTemplateModalImpl, renderBundlePreviewModal as renderBundlePreviewModalImpl, renderFolderDrawer as renderFolderDrawerImpl, renderBundleModal as renderBundleModalImpl, renderProviderSwitchModal as renderProviderSwitchModalImpl, renderProviderModal as renderProviderModalImpl, renderTemplatePreviewDrawer as renderTemplatePreviewDrawerImpl } from './main/dialogs';
  import { openConversation as openConversationImpl, ensureConversationRecord as ensureConversationRecordImpl, updateConversationMeta as updateConversationMetaImpl, handleSend as handleSendImpl, applyBundle as applyBundleImpl, handleBranchFromMessage as handleBranchFromMessageImpl } from './main/conversationFlow';
  import { exportWorkspaceBackupInner as exportWorkspaceBackupInnerImpl, pruneBundleRefs as pruneBundleRefsImpl, fetchModelsAndEmbeddings as fetchModelsAndEmbeddingsImpl } from './main/workspaceActions';
@@ -9,7 +9,7 @@
  
  const { Dragger } = Upload;
  const { TabPane } = Tabs;
-@@ -546,7 +548,9 @@ function AIAnalysisMain(props){
+@@ -547,7 +549,9 @@ function AIAnalysisMain(props){
  	React.useEffect(()=>{
  		if(props.hook){
  			props.hook.fun = ()=>{
@@ -20,7 +20,7 @@
  			};
  		}
  	}, [props.hook, loadWorkspace]);
-@@ -1325,25 +1329,35 @@ function AIAnalysisMain(props){
+@@ -1327,25 +1331,35 @@ function AIAnalysisMain(props){
  					style={{ height: '100%', minHeight: 0 }}
  				>
  					<TabPane tab={<span>{SECONDARY_TABS[0].icon}分析</span>} key="analysis">

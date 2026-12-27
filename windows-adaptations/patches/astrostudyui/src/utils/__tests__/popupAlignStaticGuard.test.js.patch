@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/__tests__/popupAlignStaticGuard.test.js
 +++ b/astrostudyui/src/utils/__tests__/popupAlignStaticGuard.test.js
-@@ -30,22 +30,33 @@ const EXEMPT = [
+@@ -38,22 +38,33 @@ const EXEMPT = [
  	},
  ];
  
@@ -49,7 +49,7 @@
  }
  
  // 🔴 判定必须按**写回点**粒度,不能按行。
-@@ -158,16 +169,19 @@ const POINTER_EXEMPT = {
+@@ -163,16 +174,19 @@ const POINTER_EXEMPT = {
  	'components/comp/DateTimeSelector.js': '按住拖动调时间单位:只取同一指针前后两次 clientX / clientY 之差计档(两端同域相减),换域只改每档手感、不影响落到哪个值',
  };
  
@@ -77,7 +77,7 @@
  	});
  	return files;
  }
-@@ -240,8 +254,14 @@ describe('T6 指针 / 物理视口读数必须过换域件', () => {
+@@ -245,8 +259,14 @@ describe('T6 指针 / 物理视口读数必须过换域件', () => {
  	});
  
  	it('🔴 可拖动对话框只许用本仓的 comp/DragModal(第三方同名小件把视觉域位移直接写进 translate,缩放档下不跟手)', () => {

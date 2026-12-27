@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/astro/AstroSolarArc.js
 +++ b/astrostudyui/src/components/astro/AstroSolarArc.js
-@@ -20,6 +20,7 @@ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
+@@ -19,6 +19,7 @@ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
  import { natalClassicalParams, transitOrbDefault, followTransitOrb } from './AstroExtraCommon';
  import { pruneStaleClassicalParams } from '../../utils/classicalChartGlobals';
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 +import { markPanelReady } from '../../utils/perfMark';
+ import { createOwnAxisPrefetch } from '../../utils/ownAxisStepPrefetch';
  
- class AstroSolarArc extends Component{
- 
-@@ -28,7 +29,8 @@ class AstroSolarArc extends Component{
+ // 表单给的值 + 页面现有参数 → 请求体;真提交与步进预取同一个函数出
+@@ -46,7 +47,8 @@ class AstroSolarArc extends Component{
  
  		this.unmounted = false;
  
@@ -18,7 +18,7 @@
  		if(qryparam.birth){
  			let parts = qryparam.birth.split(' ');
  			qryparam.date = parts[0];
-@@ -125,7 +127,8 @@ class AstroSolarArc extends Component{
+@@ -150,7 +152,8 @@ class AstroSolarArc extends Component{
  	}
  
  	genNatalParams(chartObj){
@@ -28,11 +28,11 @@
  		if(qryparam.birth){
  			let parts = qryparam.birth.split(' ');
  			qryparam.date = parts[0];
-@@ -195,6 +198,7 @@ class AstroSolarArc extends Component{
+@@ -220,6 +223,7 @@ class AstroSolarArc extends Component{
  		};
  
  		this.setState(st, ()=>{
 +			markPanelReady('direction');
  			const chartValue = chartValueAtRequest;
  			saveModuleAISnapshotLazy('solararc', ()=>buildPredictiveSnapshotText(chartValue, st.params, result, 'solararc'), this.snapshotMeta());
- 		});
+ 			this.stepAhead.settled();

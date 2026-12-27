@@ -9,7 +9,7 @@ from itertools import combinations
 
 import swisseph
 from flatlib import const
-from flatlib.dignities import essential, tables as dignity_tables
+from flatlib.dignities import essential
 
 from astrostudy.directed_figures import norm360
 from astrostudy.stable_order import tie_sorted

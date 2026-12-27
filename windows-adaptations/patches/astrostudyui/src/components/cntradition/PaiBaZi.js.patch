@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/cntradition/PaiBaZi.js
 +++ b/astrostudyui/src/components/cntradition/PaiBaZi.js
-@@ -106,12 +106,12 @@ class PaiBaZi extends Component{
+@@ -111,12 +111,12 @@ class PaiBaZi extends Component{
  			}
  		}
  		let row0 = (
@@ -15,9 +15,9 @@
  				<Row>{dirdoms1}</Row>
  			</Col>
  		)
-@@ -166,7 +166,6 @@ class PaiBaZi extends Component{
+@@ -167,7 +167,6 @@ class PaiBaZi extends Component{
  		}
- 		extraLine = [extraLine, tiaohou].filter(Boolean).join(' ');
+ 		const extraLine = [[jiedelta, chef].filter(Boolean).join('，'), tiaohou].filter(Boolean);
  
 -		let dirdoms = this.genDirDom(rec.direction, rec.directTime);
  		return (

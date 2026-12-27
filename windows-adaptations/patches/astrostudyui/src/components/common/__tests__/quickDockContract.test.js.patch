@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/common/__tests__/quickDockContract.test.js
 +++ b/astrostudyui/src/components/common/__tests__/quickDockContract.test.js
-@@ -193,12 +193,13 @@ describe('QuickDockBar 组件契约(本盘动作栏:全站三组同序)', () =>
+@@ -201,12 +201,13 @@ describe('QuickDockBar 组件契约(本盘动作栏:全站三组同序)', () =>
  describe('全站快捷栏静态契约(源码扫描)', () => {
  	const files = listMainFiles();
  	const read = (f)=>readSource(f);
@@ -15,7 +15,7 @@
  			.filter((rel)=>!WHITELIST.includes(rel));
  		expect(offenders).toEqual([]);
  	});
-@@ -221,7 +222,7 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
+@@ -229,7 +230,7 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
  		};
  		const hits = [];
  		files.forEach((f)=>{
@@ -24,7 +24,7 @@
  			if(EXEMPT.includes(rel)){ return; }
  			dockSpans(read(f)).forEach((span)=>{
  				FORBIDDEN.forEach((label)=>{
-@@ -240,7 +241,7 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
+@@ -248,7 +249,7 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
  		const offenders = files.filter((f)=>{
  			const src = read(f);
  			return src.includes('QuickDockBar') && (/\blookup=\{/.test(src) || /\blookup:\s*\{/.test(src));
@@ -33,7 +33,7 @@
  		expect(offenders).toEqual([]);
  	});
  
-@@ -280,6 +281,7 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
+@@ -299,6 +300,7 @@ describe('全站快捷栏静态契约(源码扫描)', () => {
  		expect(container).toContain('getQuickDockConfig');
  		expect(container).not.toContain('TarotMain');
  		expect(container).not.toContain('runChildAction');

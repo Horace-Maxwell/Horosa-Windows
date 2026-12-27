@@ -8,26 +8,17 @@ import { resolveGeoZone } from '../../../utils/timezone';
 import { geoNameFieldPatch } from '../../../utils/geoName';
 import { buildYanqinYanfaSnapshot } from '../../yanqin/yanqinSnapshot';
 import { saveModuleAISnapshot } from '../../../utils/moduleAiSnapshot';
+import { castOf, rememberCast } from '../../../utils/castPair';
 import { normBinaryGender, parseFieldsDateTime } from '../../../utils/kinAstroFieldsSync';
 import { stepPrefetchEnabled, kentangCacheEnabled, stepSelectPrefetchEnabled } from '../../../utils/perfFlags';
 import { notePendingTime, pendingTimePatch } from '../../../utils/pendingTimeDraft';
 import { chartDayBoundary } from '../../../utils/dayBoundaryResolve';
 import { postKinAstro, buildSnapshotText, kinAstroSnapshotMeta, saveKinAstroAISnapshots } from './snapshot';
-import { normalizeGanzhiInput } from './ziweiChart';
-import React from 'react';
+import { normalizeGanzhiInput, readKinCenterContent } from './ziweiChart';
+import { kePatch, postWithKe } from '../../shusuan/kaokePan';
 import { armStepPrefetch } from '../../../utils/stepPrefetchArm';
-import { chartSCUEnabled } from '../../../utils/perfFlags';
 import { markPanelReady } from '../../../utils/perfMark';
-import { readKinCenterContent } from './ziweiChart';
-
-const MemoSlot = React.memo(function KinAstroMemoSlot(props){
-	return props.render();
-}, function kinAstroSlotEqual(prev, next){
-	if(!chartSCUEnabled()){
-		return false;
-	}
-	return prev.pan === next.pan && prev.fields === next.fields && prev.sig === next.sig;
-});
+import { keepElement } from '../../../utils/keepElement';
 
 export const computeMethods = {
 	// AI 导出/挂载实时取数:导出侧派发 refresh 事件,这里用当前盘即时构建快照并回填,
@@ -48,13 +39,13 @@ export const computeMethods = {
 		}
 		let text = '';
 		try{
-			const suffix = this.tiebanFrameworkSuffix(pan);
+			const suffix = this.snapshotSuffix(pan);
 			text = `${buildSnapshotText(pan) || ''}${suffix ? `\n\n${suffix}` : ''}`.trim();
 			// refresh 路径同构补演法段(与 saveKinAstroAISnapshots/无头同律):
 			// 实时导出走此处,不补则「当前页导出」也缺 [演法]。同步 lunar-js 域内即全对。
 			if(cfg.serviceKey === 'xianqin' && text && this.props.fields){
 				try{
-					const yf = buildYanqinYanfaSnapshot(parseFieldsDateTime(this.props.fields));
+					const yf = buildYanqinYanfaSnapshot(parseFieldsDateTime(castOf(pan, this.props.fields)));   // 演法段与正文出自同一张盘的生辰
 					if(yf){ text = `${text}\n\n${yf}`; }
 				}catch(e2){ /* 演法失败不拖主快照 */ }
 			}
@@ -150,7 +141,7 @@ export const computeMethods = {
 			};
 			const payload = this.buildPayload(flds2);
 			if(!payload){ return; }
-			postKinAstro(this.config.serviceKey, payload).catch(()=>null);
+			this.postPan(payload).catch(()=>null);
 		}catch(e){ /* 预取失败无害 */ }
 	},
 
@@ -317,6 +308,8 @@ export const computeMethods = {
 				payload.hourGz = hourGz;
 			}
 		}
+		// 考刻定下的刻压过左栏的刻参数
+		Object.assign(payload, kePatch(this.config.serviceKey, this.ssChosenKe(fields)));
 		return payload;
 	},
 
@@ -347,19 +340,21 @@ export const computeMethods = {
 		}
 		const reqSeq = ++this.requestSeq;
 		this._inFlightSig = sig;
-		this.setState({ loading: true });
+		this.setState({ loading: true, panFailed: false });
 		try{
-			const pan = await postKinAstro(this.config.serviceKey, payload);
+			const pan = await this.postPan(payload);
 			if(this._inFlightSig === sig){
 				this._inFlightSig = null;
 			}
 			if(this.unmounted || reqSeq !== this.requestSeq){
 				return;
 			}
+			rememberCast(pan, fields);
 			this.setState({ pan, loading: false }, ()=>{
 				markPanelReady(this.props.hostModuleKey || this.config.moduleKey);
-				saveKinAstroAISnapshots(this.config, pan, this.tiebanFrameworkSuffix(pan), this.props.hostModuleKey, this.props.fields);
-				try{ armStepPrefetch('local-settle', { fieldsOverride: fields, skipChart: true }); }catch(e){ }
+				this.savePanSnapshot(pan);
+				this.ssRefreshSnapshot();
+				armStepPrefetch('local-settle', { fieldsOverride: fields, skipChart: true });
 			});
 		}catch(e){
 			if(this._inFlightSig === sig){
@@ -368,94 +363,54 @@ export const computeMethods = {
 			settleTrigger(this, 'fetchPan', panTrig, false);
 			console.warn('kinastro backend failed', this.config.serviceKey, e);
 			if(!this.unmounted && reqSeq === this.requestSeq){
-				this.setState({ loading: false });
+				this.setState({ loading: false, panFailed: true });
 			}
 		}
+	},
+
+	// 起一次盘(考刻定了刻的,按那一刻起;见 shusuan/kaokePan)
+	postPan(payload){
+		const service = this.config.serviceKey;
+		return this.isShuSuan() ? postWithKe(postKinAstro, service, payload) : postKinAstro(service, payload);
+	},
+
+	// 考刻对照:同一张盘换成第 idx 刻各起一遍(走同一份请求缓存)
+	panOfKe(idx){
+		const payload = this.buildPayload(this.props.fields);
+		return payload ? this.postPan({ ...this.stripKe(payload), ...kePatch(this.config.serviceKey, idx) }) : Promise.resolve(null);
+	},
+	// 去掉刻的起盘请求(对照表按它认「还是不是同一张盘」)
+	stripKe(payload){
+		if(!payload){ return payload; }
+		const { ke, keMode, beijiKeMode, beijiKe, useKe, tiebanDingKe, chunziKeMode, chunziKe, ...rest } = payload;
+		return rest;
+	},
+
+	savePanSnapshot(pan){
+		saveKinAstroAISnapshots(this.config, pan, this.snapshotSuffix(pan), this.props.hostModuleKey, this.props.fields);
+	},
+	// 接在引擎正文后面的几段:铁板框架推演、数算考刻
+	snapshotSuffix(pan){
+		return [this.tiebanFrameworkSuffix(pan), this.ssKeSection()].filter(Boolean).join('\n\n');
 	},
 
 	setRightPanelTab(key){
 		this.setState({ rightPanelTab: key });
 	},
 
-	kinSig(){
-		return [
-			this.config.serviceKey,
-			this.state.gender,
-			this.state.tiebanSchool, this.state.tiebanKeSystem, this.state.tiebanKe,
-			this.state.tiebanTwinFen, this.state.tiebanGuofang,
-			readKinCenterContent(this.config.serviceKey),
-		].join('|');
-	},
-
-	snapshotText(){
-		const pan = this.state.pan;
-		const sig = this.kinSig();
-		if(this._snapCache && this._snapCache.pan === pan && this._snapCache.sig === sig){
-			return this._snapCache.text;
+	// Opening another tab on the right leaves the board alone.
+	memoOpts(name, options){
+		const sig = JSON.stringify(options);
+		const kept = this.keptOpts || (this.keptOpts = {});
+		if(!kept[name] || kept[name].sig !== sig){
+			kept[name] = { sig, options };
 		}
-		const base = buildSnapshotText(pan);
-		const suffix = this.tiebanFrameworkSuffix(pan);
-		const text = suffix ? `${base}\n\n${suffix}` : base;
-		this._snapCache = { pan, sig, text };
-		return text;
-	},
-
-	visibleTabsOf(snapshot){
-		const pan = this.state.pan;
-		const sig = this.kinSig();
-		if(this._tabsCache && this._tabsCache.pan === pan && this._tabsCache.sig === sig
-			&& this._tabsCache.snapshot === snapshot){
-			return this._tabsCache.tabs;
-		}
-		const tabs = this.config.tabs.filter((item)=>{
-			if(item.key === 'yanfa'){
-				return this.config.serviceKey === 'xianqin';
-			}
-			if(!pan){
-				return item.key === 'overview' || item.key === 'snapshot';
-			}
-			if(item.key === 'snapshot'){
-				return !!snapshot;
-			}
-			if(item.key === 'classics'){
-				const classics = pan && pan.classics;
-				return !!(classics && classics.sections && classics.sections.length);
-			}
-			if(item.key === 'settings'){
-				return this.config.serviceKey === 'cetian';
-			}
-			if(item.key === 'framework'){
-				return this.config.serviceKey === 'tieban' && !!pan;
-			}
-			return this.getTabSections(item.key).length > 0;
-		});
-		this._tabsCache = { pan, sig, snapshot, tabs };
-		return tabs;
-	},
-
-	memoOpts(name, obj){
-		const sig = JSON.stringify(obj);
-		const store = this._optsMemo || (this._optsMemo = {});
-		const cur = store[name];
-		if(cur && cur.sig === sig){
-			return cur.value;
-		}
-		store[name] = { sig, value: obj };
-		return obj;
+		return kept[name].options;
 	},
 
 	renderCenterSlot(){
-		if(this.config.native){
-			return this.renderCenter();
-		}
-		return (
-			<MemoSlot
-				pan={this.state.pan}
-				fields={this.props.fields}
-				sig={this.kinSig()}
-				render={()=>this.renderCenter()}
-			/>
-		);
+		const { rightPanelTab, ...state } = this.state;
+		return keepElement(this, '_board', [this.props, this.config, readKinCenterContent(this.config.serviceKey), ...Object.values(state)], ()=>this.renderCenter());
 	},
 
 	// 一掌经右栏页签由它自己的组件画;这里记当前页,底部快捷栏才能点得到、亮得对。

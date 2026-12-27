@@ -6,16 +6,18 @@
  import AstroEgypt from '../astro/AstroEgypt';
 +import { markPanelReady } from '../../utils/perfMark';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
- import { newLeaf, newGroup, compileTree } from '../../divination/zeri/conditionTypes';
+ import { newGroup, compileTree } from '../../divination/zeri/conditionTypes';
  import { runScan } from '../../divination/zeri/scanOrchestrator';
  import { pushHistory } from '../../divination/zeri/schemeStore';
-@@ -92,11 +94,38 @@ export default class TianxingElectionMain extends Component{
+@@ -98,6 +100,7 @@ export default class TianxingElectionMain extends Component{
  			results: null,
  			truncated: false,
  			scanErr: '',
 +			sideTab: '1',
  			cancelled: null,   // 中途取消的标记(取消时写 { at })
- 		};
+ 			pickText: '',        // 点选结果那一刻(看盘上方一条认行用)
+ 			boardMoved: false,   // 点选之后左栏又把时刻改到别处
+@@ -106,6 +109,32 @@ export default class TianxingElectionMain extends Component{
  		this._abort = null;
  		this._scanGeo = null;
  		this._scanZone = null;
@@ -48,7 +50,7 @@
  	}
  
  	componentWillUnmount(){
-@@ -323,15 +352,21 @@ export default class TianxingElectionMain extends Component{
+@@ -413,15 +442,21 @@ export default class TianxingElectionMain extends Component{
  	renderRight({ chart, fields, patchFields }){
  		this._patchFields = patchFields;
  		const chartObj = chart;
@@ -58,7 +60,7 @@
 +		}
  		// 实测校准:面板内容视口 = props.height − 15(tabs bar+padding 已被 shell 满高 CSS 吸收;
  		// 主页的 −100 与辅盘的 −56 折扣都是各自 chrome 的遗产,照抄会在页签底部留等高空白带——用户圈报)。
- 		const tabHeight = (this.props.height || 760) - 15;
+ 		const tabHeight = zeriBoardHeight(this.props.height || 760) - 15;
  		if(!chartObj){
  			return <div style={{ padding: 16, color: 'var(--horosa-text-secondary)' }}>排盘中…</div>;
  		}
@@ -71,7 +73,7 @@
  					<AstroInfo mode="summary" height={tabHeight}
  						value={chartObj} fields={fields}
  						planetDisplay={this.props.planetDisplay}
-@@ -339,8 +374,10 @@ export default class TianxingElectionMain extends Component{
+@@ -429,8 +464,10 @@ export default class TianxingElectionMain extends Component{
  						showAstroMeaning={this.props.showAstroMeaning}
  						showOnlyRulExaltReception={this.props.showOnlyRulExaltReception}
  					/>
@@ -82,7 +84,7 @@
  					<AstroAspect
  						value={chartObj} height={tabHeight}
  						lotsDisplay={this.props.lotsDisplay}
-@@ -348,8 +385,10 @@ export default class TianxingElectionMain extends Component{
+@@ -438,8 +475,10 @@ export default class TianxingElectionMain extends Component{
  						showPlanetHouseInfo={this.props.showPlanetHouseInfo}
  						showAstroMeaning={this.props.showAstroMeaning}
  					/>
@@ -93,7 +95,7 @@
  					<div className="horosa-planet-with-lots" style={{ height: tabHeight }}>
  						<AstroPlanet
  							value={chartObj}
-@@ -362,8 +401,10 @@ export default class TianxingElectionMain extends Component{
+@@ -452,8 +491,10 @@ export default class TianxingElectionMain extends Component{
  							<AstroLots value={chartObj} fill={true} showAstroMeaning={this.props.showAstroMeaning}/>
  						</div>
  					</div>
@@ -104,7 +106,7 @@
  					<div style={{ height: tabHeight, overflowY: 'auto', overflowX: 'auto' }}>
  						<AstroInfo mode="classical" height={tabHeight}
  							value={chartObj} fields={fields}
-@@ -383,23 +424,30 @@ export default class TianxingElectionMain extends Component{
+@@ -473,23 +514,30 @@ export default class TianxingElectionMain extends Component{
  							<AstroKlimata value={chartObj} fields={fields} />
  						</div>
  					</div>
@@ -135,7 +137,7 @@
  				</TabPane>
  			</XQTabs>
  		);
-@@ -492,13 +540,7 @@ export default class TianxingElectionMain extends Component{
+@@ -608,13 +656,7 @@ export default class TianxingElectionMain extends Component{
  					scanEpoch={this._scanEpoch || 0}
  					frozenTree={this._scanUiTree}
  					resultsStale={!!(this.state.results && this._scanUiJson && this.currentUiJson() !== this._scanUiJson)}
@@ -144,7 +146,7 @@
 -						planetDisplay: this.props.planetDisplay,
 -						lotsDisplay: this.props.lotsDisplay,
 -						showAstroMeaning: this.props.showAstroMeaning,
--						wheelArt: this.props.wheelArt,	// 概览浮窗盘式(曾只从顶层传、Modal 签名未接=断链)
+-						wheelArt: this.props.wheelArt,	// 小盘的盘式
 -					}}
 +					previewDisplay={this.getPreviewDisplay()}
  					scanning={this.state.scanning}

@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/__tests__/fixedInkContrastGuard.test.js
 +++ b/astrostudyui/src/utils/__tests__/fixedInkContrastGuard.test.js
-@@ -679,7 +679,7 @@ function classInk(){
+@@ -678,7 +678,7 @@ function classInk(){
  function allHits(){
  	const out = [];
  	FILES.forEach((f)=>{

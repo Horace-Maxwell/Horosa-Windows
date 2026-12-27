@@ -9,7 +9,7 @@
  import { convertLatToStr, convertLonToStr } from '../astro/AstroHelper';
  import { geoNameFieldPatch } from '../../utils/geoName';
  import { resolveGeoZone } from '../../utils/timezone';
-@@ -666,6 +668,7 @@ class TaiYiMain extends Component {
+@@ -668,6 +670,7 @@ class TaiYiMain extends Component {
  		const ov = pan ? applyTaiyiSchool(pan, nextOptions.school) : { pan, overrides: null };
  		const displayPan = ov.pan || pan;
  		this.setState({ pan: displayPan, schoolOverrides: ov.overrides, selectedPalace: null, loading: false }, () => {
@@ -17,7 +17,7 @@
  			if (displayPan) {
  				// 加性 scope 化(奇门/黄历/八字同律):择日页内嵌实例走独立快照槽+composer。
  				saveModuleAISnapshotLazy(this.props.techniqueScope || 'taiyi', ()=>{
-@@ -1343,39 +1346,51 @@ class TaiYiMain extends Component {
+@@ -1345,39 +1348,51 @@ class TaiYiMain extends Component {
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-taiyi-tabs">
  				<TabPane tab="概览" key="overview">

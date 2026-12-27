@@ -6,10 +6,10 @@
  import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
 +import { markPanelReady } from '../../utils/perfMark';
+ import { keepRequestScope } from '../../utils/requestPriority';
  
  const TabPane = Tabs.TabPane;
- 
-@@ -174,9 +176,11 @@ class AstroEphemeris extends Component{
+@@ -184,9 +186,11 @@ class AstroEphemeris extends Component{
  			loading: false,
  			result: null,
  			requestKey: '',
@@ -21,7 +21,7 @@
  	}
  
  	// AI 导出:星历 tab 导出时响应刷新事件,按页面当前区间/勾选构建快照写回 detail.snapshotText。
-@@ -224,6 +228,10 @@ class AstroEphemeris extends Component{
+@@ -234,6 +238,10 @@ class AstroEphemeris extends Component{
  		}
  	}
  
@@ -32,7 +32,7 @@
  	change(key, value){
  		if(key === 'includeTransits'){ DIRECTION_PAGE_SETTINGS.save({ ephemerisTransits: !!value }); }   // 起止日期是输入,不落
  		this.setState({[key]: value});
-@@ -253,7 +261,7 @@ class AstroEphemeris extends Component{
+@@ -263,7 +271,7 @@ class AstroEphemeris extends Component{
  			});
  			if(!this._mounted || seq !== this._loadSeq) return;
  			clearLoadFailure(this);
@@ -41,7 +41,7 @@
  		}catch(e){
  			if(!this._mounted || seq !== this._loadSeq) return;
  			parkLoadFailure(this, key);   // 失败不记成已完成:窗口期后同一张盘自动重试
-@@ -348,6 +356,7 @@ class AstroEphemeris extends Component{
+@@ -358,6 +366,7 @@ class AstroEphemeris extends Component{
  		this.ensureLoaded();
  		const result = this.shownResult() || {};
  		const height = this.props.height ? this.props.height - 20 : 720;
@@ -49,7 +49,7 @@
  		return (
  			<XQSpin spinning={this.state.loading && !this.shownResult()}>
  				<div style={{ position: 'relative' }}>
-@@ -355,8 +364,9 @@ class AstroEphemeris extends Component{
+@@ -365,8 +374,9 @@ class AstroEphemeris extends Component{
  				<div className={`${styles.scrollbar} horosa-balbillus-shell`} style={{height, overflow: 'auto', paddingRight: 8}}>
  					{this.renderToolbar()}
  					{this.renderLimitsNotice()}
@@ -60,7 +60,7 @@
  							<div style={cardStyle}>
  								<div className="horosa-info-card-title">入座</div>
  								{this.renderEvents(result.ingresses, [
-@@ -393,8 +403,10 @@ class AstroEphemeris extends Component{
+@@ -403,8 +413,10 @@ class AstroEphemeris extends Component{
  									{key: 'digit', title: '食分', render: (v, row)=> (v == null ? '—' : <span>{fmtNum(v)}<span style={{color: 'var(--horosa-text-secondary)', fontSize: 11, marginLeft: 4}}>{row.band || ''}</span></span>)},
  								])}
  							</div>
@@ -71,7 +71,7 @@
  							<div style={cardStyle}>
  								{this.renderEvents(result.transitAspects, [
  									{key: 'datetime', title: '时间'},
-@@ -404,11 +416,15 @@ class AstroEphemeris extends Component{
+@@ -414,11 +426,15 @@ class AstroEphemeris extends Component{
  									{key: 'orb', title: '误差', render: (v)=>fmtNum(v, 3)},
  								])}
  							</div>
@@ -87,7 +87,7 @@
  							<div style={cardStyle}>
  								<div className="horosa-info-card-title">升落与中天</div>
  								{this.renderEvents(result.riseSet, [
-@@ -437,6 +453,7 @@ class AstroEphemeris extends Component{
+@@ -447,6 +463,7 @@ class AstroEphemeris extends Component{
  									{key: 'setting', title: '偕日落', render: (v)=>v && v.datetime ? v.datetime : '-'},
  								])}
  							</div>

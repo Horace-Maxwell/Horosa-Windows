@@ -6,9 +6,9 @@
  import { toSlashDate, civilDateStrOfJdn, civilJdnOfDateStr } from '../../utils/dateStrSafe';
 +import { markPanelReady } from '../../utils/perfMark';
  import { getLocalChart } from '../../utils/localcharts';
+ import { ayanKeyPart } from '../../utils/customCalibreStores';
  import IsoDateTimeField from '../comp/IsoDateTimeField';   // 日期 / 时刻走全站时间组件(不用系统原生日期框)
- 
-@@ -642,6 +643,10 @@ class ElectionMain extends Component{
+@@ -643,6 +644,10 @@ class ElectionMain extends Component{
  	}
  
  	renderRight({ chart, extra }){

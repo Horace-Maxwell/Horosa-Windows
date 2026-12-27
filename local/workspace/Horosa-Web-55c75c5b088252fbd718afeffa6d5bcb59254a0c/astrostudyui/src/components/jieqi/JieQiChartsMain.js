@@ -1,16 +1,16 @@
 import { Component } from 'react';
 import { classicalBackendOverridesFromPlain, chartOrbOverridesFromPlain } from '../../utils/classicalChartGlobals';
-import { userAyanParamsFrom } from '../../utils/customCalibreStores';   // 'user' 恒星黄道历元参数
+import { userAyanParamsFrom, ayanKeyPart } from '../../utils/customCalibreStores';   // 'user' 恒星黄道历元参数
 import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
-import { Row, Col, } from 'antd';
-import { XQButton as Button, XQCard as Card, XQSelect as Select, XQTabs as Tabs } from '../xq-ui';
+import { XQButton as Button, XQSelect as Select, XQTabs as Tabs } from '../xq-ui';
+import JieqiYearGrid from './JieqiYearGrid';
 import QuickDockBar from '../common/QuickDockBar';
 import AstroChartMain from '../astro/AstroChartMain';
 import GeoCoordModal from '../amap/GeoCoordModal';
 import SuZhanMain from '../suzhan/SuZhanMain';
 // 🔴 3D 盘必须懒加载,绝不可改回静态 import(与星运页同族病灶,2026-08-01 一并治理):
-//   静态引它 → AstroChartMain3D → AstroChart3D → Astro3D → three + OrbitControls/GLTFLoader/
-//   DRACOLoader/Stats/lil-gui/FontLoader + 两个大 JSON 字体&模型资产,整条链成为本页 chunk 的
+//   静态引它 → AstroChartMain3D → AstroChart3D → Astro3D → three + OrbitControls/Stats,
+//   整条链成为本页 chunk 的
 //   **同步依赖** —— 进节气页(24 节气各自的星盘/宿盘页签)就得先解析完这一大坨,而只有「3D盘」
 //   那个页签用得着。本页已有 render3d 条件门(不激活不挂载),懒化后「不打开=零成本」天然成立。
 //   注:本页无 FreezeInactive,故边界由 makeLazyBoundary 自带的 TechniqueErrorBoundary 提供。
@@ -29,7 +29,7 @@ import { fetchPreciseJieqiYear } from '../../utils/preciseCalcBridge';
 import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../utils/dayBoundary';
 import UpdatingBadge from '../common/UpdatingBadge';
 import { paramsToFields, hookBirthSig, fieldsToState } from './main/fields';
-import { getSeedCacheKey, getJieqiFourColumns, compactJieqiSeedResult, mergeJieqiRows, cacheJieqiSeedRows, findJieqiRow, loadJieqiChart, mergeJieQiCharts, isJieQiChartCompatible } from './main/charts';
+import { getSeedCacheKey, compactJieqiSeedResult, mergeJieqiRows, cacheJieqiSeedRows, findJieqiRow, loadJieqiChart, mergeJieQiCharts, isJieQiChartCompatible } from './main/charts';
 import { buildJieQiSnapshotText, parseJieQiTab, buildJieQiCurrentSnapshotText, tabNeedsJieqiCharts, jieqiSnapshotMeta } from './main/snapshot';
 import { markPanelReady } from '../../utils/perfMark';
 import { prefetchJieqiYearNeighbors } from '../../utils/preciseCalcBridge';
@@ -39,28 +39,6 @@ export { buildJieQiSnapshotText, buildJieQiSnapshotForRecordFields, buildJieQiCu
 
 const TabPane = Tabs.TabPane;
 
-function sameArrayByRef(a, b){
-	if(a.length !== b.length){ return false; }
-	for(let i=0; i<a.length; i++){
-		if(a[i] !== b[i]){ return false; }
-	}
-	return true;
-}
-function shallowSame(a, b){
-	if(a === b){ return true; }
-	if(!a || !b || typeof a !== 'object' || typeof b !== 'object'){ return false; }
-	const ka = Object.keys(a);
-	const kb = Object.keys(b);
-	if(ka.length !== kb.length){ return false; }
-	for(let i=0; i<ka.length; i++){
-		const k = ka[i];
-		if(!Object.prototype.hasOwnProperty.call(b, k)){ return false; }
-		if(a[k] === b[k]){ continue; }
-		if(Array.isArray(a[k]) && Array.isArray(b[k]) && sameArrayByRef(a[k], b[k])){ continue; }
-		return false;
-	}
-	return true;
-}
 const {Option, OptGroup} = Select
 // 3D 盘懒加载(见上方 makeLazyBoundary 引用处的说明:绝不可改回静态 import)
 const AstroChartMain3D = makeLazyBoundary(
@@ -69,6 +47,15 @@ const AstroChartMain3D = makeLazyBoundary(
 );
 
 export class JieQiChartsMain extends Component{
+	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
+	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
+	shouldComponentUpdate(nextProps, nextState){
+		if(nextState !== this.state){
+			return true;
+		}
+		return !wrapperPropsEqual(this.props, nextProps);
+	}
+
 	constructor(props) {
 		super(props);
 
@@ -140,6 +127,7 @@ export class JieQiChartsMain extends Component{
 		this.scheduleJieqiSnapshotSave = this.scheduleJieqiSnapshotSave.bind(this);
 		this.handleSnapshotRefreshRequest = this.handleSnapshotRefreshRequest.bind(this);
 
+		if(this.props.currentSubTab && this.ownsTab(this.props.currentSubTab)){ this.state.currentTab = this.props.currentSubTab; }
 		let params = this.genSeedParams();
 		this.state.fields = paramsToFields(params);
 
@@ -263,7 +251,7 @@ export class JieQiChartsMain extends Component{
 			getSeedCacheKey(p),
 			p && p.hsys,
 			p && p.zodiacal,
-			p && p.siderealAyanamsa,
+			p && ayanKeyPart(p.siderealAyanamsa, (k)=>p[k]),
 			p && p.doubingSu28,
 			p && p.termsVariant,
 			p && p.triplicity,
@@ -478,6 +466,10 @@ export class JieQiChartsMain extends Component{
 		}
 	}
 
+	ownsTab(key){
+		return key === '二十四节气' || !!parseJieQiTab(key, this.state.jieqis);
+	}
+
 	changeTab(key){
 		this.setState({
 			currentTab: key,
@@ -513,6 +505,10 @@ export class JieQiChartsMain extends Component{
 	handleSnapshotRefreshRequest(evt){
 		const moduleName = evt && evt.detail ? evt.detail.module : '';
 		if(moduleName !== 'jieqi' && moduleName !== 'jieqi_current'){
+			return;
+		}
+		// 换了年份 / 地点、新的一年还在路上:手上的节气与盘还是上一次的,不拿它配新年份应答(槽里仍是上一次那份完整的;算好自会重存)
+		if(this.pendingChartRequest || this.pendingBaziRequest){
 			return;
 		}
 		const result = this.state ? this.state.result : null;
@@ -678,87 +674,9 @@ export class JieQiChartsMain extends Component{
 	}
 
 	gen24JieqiDom(){
-		let dom = null;
-		if(this.state.result.jieqi24 === undefined || this.state.result.jieqi24 === null){
-			return dom;
-		}
-
-		const src = this.state.result.jieqi24;
-		if(this._jieqi24Memo && this._jieqi24Memo.src === src){
-			return this._jieqi24Memo.dom;
-		}
-
-		let cols = src.map((item, idx)=>{
-			const fourCols = getJieqiFourColumns(item);
-			const key = item && item.jieqi ? item.jieqi : `jieqi_${idx}`;
-			const yearCol = fourCols && fourCols.year ? fourCols.year : null;
-			const monthCol = fourCols && fourCols.month ? fourCols.month : null;
-			const dayCol = fourCols && fourCols.day ? fourCols.day : null;
-			const timeCol = fourCols && fourCols.time ? fourCols.time : null;
-			// 有盘的节气(二分二至)卡片点即开该节气盘;其余节气只列时刻与四柱
-			const openable = !!(item && item.jieqi && (this.state.jieqis || []).indexOf(item.jieqi) >= 0);
-			return (
-				<Col key={key} span={6}>
-					<Card title={item && item.jieqi ? item.jieqi : ''} bordered={false}
-						hoverable={openable}
-						className={openable ? 'horosa-jieqi-card-openable' : undefined}
-						style={openable ? { cursor: 'pointer' } : undefined}
-						onClick={openable ? ()=>this.changeTab(item.jieqi) : undefined}>
-						<Row>
-							<Col span={24}>{item && item.time ? item.time : ''}</Col>
-							{
-								yearCol && (
-									<Col span={24} style={{textAlign:'center'}}>
-										<Row gutter={6} className='horosa-jieqi-pillar-row'>
-											<Col span={6}>
-												{yearCol.ganzi}
-											</Col>
-											<Col span={6}>
-												{monthCol ? monthCol.ganzi : ''}
-											</Col>
-											<Col span={6}>
-												{dayCol ? dayCol.ganzi : ''}
-											</Col>
-											<Col span={6}>
-												{timeCol ? timeCol.ganzi : ''}
-											</Col>
-										</Row>
-									</Col>	
-								)
-							}
-							{
-								yearCol && (
-									<Col span={24} style={{textAlign:'center'}}>
-										<Row gutter={6} className='horosa-jieqi-pillar-row is-nayin'>
-											<Col span={6}>
-												{yearCol.naying}
-											</Col>
-											<Col span={6}>
-												{monthCol ? monthCol.naying : ''}
-											</Col>
-											<Col span={6}>
-												{dayCol ? dayCol.naying : ''}
-											</Col>
-											<Col span={6}>
-												{timeCol ? timeCol.naying : ''}
-											</Col>
-										</Row>
-									</Col>	
-								)
-							}
-						</Row>					
-					</Card>
-				</Col>
-			);
-		});
-
-		dom = (
-			<Row gutter={12}>
-				{cols}
-			</Row>
-		);
-		this._jieqi24Memo = { src, dom };
-		return dom;
+		const rows = this.state.result.jieqi24;
+		if(!rows){ return null; }
+		return <JieqiYearGrid rows={rows} openable={this.state.jieqis} zone={this.state.zone} onOpen={this.changeTab} />;
 	}
 
 	genTabsDom(height){
@@ -849,6 +767,7 @@ export class JieQiChartsMain extends Component{
 							hidehsys={1}
 							hidezodiacal={1}
 							hidedateselector={true}
+							settingsLeft
 							needChart3D={true}
 							value={chart}
 							height={height}
@@ -940,13 +859,10 @@ export class JieQiChartsMain extends Component{
 		}
 	}
 
-	shouldComponentUpdate(nextProps, nextState){
-		if(!shallowSame(this.props, nextProps)){ return true; }
-		if(!shallowSame(this.state, nextState)){ return true; }
-		return false;
-	}
-
 	componentDidUpdate(prevProps){
+		// 搜索 / AI 直达某一页(春分、宿盘春分、3D盘春分……):切过去;不是本页的键(切主导航时留下的)不理
+		const sub = this.props.currentSubTab;
+		if(sub && sub !== prevProps.currentSubTab && sub !== this.state.currentTab && this.ownsTab(sub)){ this.changeTab(sub); }
 		const fieldsChanged = prevProps.fields !== this.props.fields;
 		const planetChanged = prevProps.planetDisplay !== this.props.planetDisplay;
 		if(!fieldsChanged && !planetChanged){
@@ -991,64 +907,49 @@ export class JieQiChartsMain extends Component{
 
 		let jieqi24dom = this.gen24JieqiDom();
 
-		let showInput = true;
-		if(this.state.currentTab.indexOf('宿盘') >= 0){
-			showInput = false;
-		}
-
 		return (
 			// position:relative=角标定位上下文;多盘网格统一一枚角标(不逐张小盘各挂)
 			<div id={this.state.divid} className="horosa-jieqi-page" style={{position: 'relative'}}>
 				{this.state.updating && this.state.result && this.state.result.charts && Object.keys(this.state.result.charts).length > 0 ? <UpdatingBadge /> : null}
-				{
-					showInput && (
-					<Row className="horosa-jieqi-toolbar" gutter={6} align="middle">
-						<Col span={8}>
-							<DateTimeSelector
-								value={this.state.time}
-								onlyYear={true}
-								showTime={false}
-								showAdjust={false}
-								onChange={this.onTimeChanged}
-							/>
-						</Col>
-						<Col span={3}>
-							<Select
-								style={{width: '100%'}}
-								onChange={this.changeZodiacal}
-								dropdownMatchSelectWidth={false}
-								value={AstroConst.zodiacSelectValue(this.state.zodiacal, this.state.siderealAyanamsa)} size='small'>
-								{AstroConst.groupOptions(AstroConst.buildZodiacOptions()).map((grp)=>(
-									<OptGroup label={grp.group} key={grp.group}>
-										{grp.items.map((item)=>(<Option value={item.value} key={item.value}>{item.label}</Option>))}
-									</OptGroup>
-								))}
-							</Select>
-						</Col>
-						<Col span={3}>
-							<Select style={{width:140}}
-								onChange={this.changeHsys}
-								value={this.state.hsys} 
-								size='small'>
-								{/* 本页继承主盘宫制:主盘 25 档,此前只列 9 档 → 继承第 10–25 档时显示裸数字且无法重选 */}
-								{ getHousesOption(true) }
-							</Select>
-						</Col>
-						<Col span={2}>
-							<GeoCoordModal 
-								onOk={this.changeGeo}
-								lat={this.state.gpsLat} lng={this.state.gpsLon}
-							>
-								<Button size='small'>经纬度选择</Button>
-							</GeoCoordModal>
-						</Col>
-						<Col span={4}>
-							<span>{this.state.lon + ' ' + this.state.lat}</span>
-						</Col>
-					</Row>
-	
-					)
-				}
+				{/* 顶条管的是整页(年份 / 黄道 / 宫制 / 地点),哪个页签都在:换页签时下面三栏不上下挪 */}
+				<div className="horosa-jieqi-toolbar">
+					<div className="horosa-jieqi-toolbar-year">
+						<DateTimeSelector
+							value={this.state.time}
+							onlyYear={true}
+							showTime={false}
+							showAdjust={false}
+							onChange={this.onTimeChanged}
+						/>
+					</div>
+					<Select
+						className="horosa-jieqi-toolbar-select"
+						onChange={this.changeZodiacal}
+						dropdownMatchSelectWidth={false}
+						value={AstroConst.zodiacSelectValue(this.state.zodiacal, this.state.siderealAyanamsa)} size='small'>
+						{AstroConst.groupOptions(AstroConst.buildZodiacOptions()).map((grp)=>(
+							<OptGroup label={grp.group} key={grp.group}>
+								{grp.items.map((item)=>(<Option value={item.value} key={item.value}>{item.label}</Option>))}
+							</OptGroup>
+						))}
+					</Select>
+					<Select
+						className="horosa-jieqi-toolbar-select"
+						onChange={this.changeHsys}
+						dropdownMatchSelectWidth={false}
+						value={this.state.hsys}
+						size='small'>
+						{/* 本页继承主盘宫制:主盘 25 档,此前只列 9 档 → 继承第 10–25 档时显示裸数字且无法重选 */}
+						{ getHousesOption(true) }
+					</Select>
+					<GeoCoordModal
+						onOk={this.changeGeo}
+						lat={this.state.gpsLat} lng={this.state.gpsLon}
+					>
+						<Button size='small'>经纬度选择</Button>
+					</GeoCoordModal>
+					<span className="horosa-jieqi-toolbar-geo">{this.state.lon + ' ' + this.state.lat}</span>
+				</div>
 				<Tabs 
 					activeKey={this.state.currentTab}
 					tabPosition='right'

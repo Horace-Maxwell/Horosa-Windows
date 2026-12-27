@@ -1,0 +1,38 @@
+--- a/astrostudyui/src/utils/scriptConvert/__tests__/scriptFonts.test.js
++++ b/astrostudyui/src/utils/scriptConvert/__tests__/scriptFonts.test.js
+@@ -6,16 +6,18 @@ describe('日文 / 繁体界面字形', () => {
+ 		['PingFang SC', 'Songti SC', 'STSong', 'Kaiti SC', 'Hiragino Sans GB'].forEach((name) => {
+ 			expect(css).toContain(`font-family:"${name}"`);
+ 		});
+-		expect(css).toContain('local("HiraginoSans-W3")');
+-		expect(css).toContain('local("HiraMinProN-W3")');
++		expect(css).toContain('font-family:"Microsoft YaHei"');
++		expect(css).toContain('local("YuGothicUI-Regular")');
++		expect(css).toContain('local("YuMincho-Regular")');
+ 	});
+ 
+-	test('繁体:宋体与楷体换台湾字形;苹方跟着根 lang 走,不挂', () => {
++	test('繁体:黑体、宋体与楷体换台湾字形', () => {
+ 		const css = scriptFontCss('hant');
+ 		['Songti SC', 'STSong', 'Kaiti SC'].forEach((name) => expect(css).toContain(`font-family:"${name}"`));
+-		expect(css).toContain('local("STSongti-TC-Regular")');
+-		expect(css).toContain('local("STKaitiTC-Regular")');
+-		expect(css).not.toContain('PingFang');
++		expect(css).toContain('font-family:"Microsoft YaHei"');
++		expect(css).toContain('local("MicrosoftJhengHeiUIRegular")');
++		expect(css).toContain('local("PMingLiU")');
++		expect(css).toContain('local("DFKai-SB")');
+ 	});
+ 
+ 	test('每组都有本地字体;简体与英文不挂', () => {
+@@ -31,8 +33,8 @@ describe('日文 / 繁体界面字形', () => {
+ 		expect(all().length).toBe(1);
+ 		applyScriptFonts('hant');
+ 		expect(all().length).toBe(1);
+-		expect(all()[0].textContent).toContain('STSongti-TC-Regular');
+-		expect(all()[0].textContent).not.toContain('HiraMinProN');
++		expect(all()[0].textContent).toContain('MicrosoftJhengHeiUIRegular');
++		expect(all()[0].textContent).not.toContain('YuMincho');
+ 		applyScriptFonts('');
+ 		expect(all().length).toBe(0);
+ 	});

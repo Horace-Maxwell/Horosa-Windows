@@ -1,8 +1,8 @@
 --- a/astrostudyui/src/utils/perfFlags.js
 +++ b/astrostudyui/src/utils/perfFlags.js
-@@ -345,3 +345,51 @@ export function stepSelectPrefetchEnabled(){
- export function agentBatchSelectEnabled(){
- 	return flagEnabled('horosa.perf.agentBatchSelect');
+@@ -572,3 +572,31 @@ export function holdFrameEnabled(){
+ export function quietPageStylesEnabled(){
+ 	return flagEnabled('horosa.perf.quietPageStyles');
  }
 +
 +export function cityDbIdlePreloadEnabled(){
@@ -23,26 +23,6 @@
 +
 +export function guolaoMergedPaintEnabled(){
 +	return flagEnabled('horosa.perf.guolaoMergedPaint');
-+}
-+
-+export function planetariumRenderGatingEnabled(){
-+	return flagEnabled('horosa.perf.planetariumRenderGating');
-+}
-+
-+export function planetariumOnDemandRenderEnabled(){
-+	return flagEnabled('horosa.perf.planetariumOnDemandRender');
-+}
-+
-+export function planetariumIdleHeartbeatEnabled(){
-+	return flagEnabled('horosa.perf.planetariumIdleHeartbeat');
-+}
-+
-+export function planetariumMetricsThrottleEnabled(){
-+	return flagEnabled('horosa.perf.planetariumMetricsThrottle');
-+}
-+
-+export function planetariumTimeEditDebounceEnabled(){
-+	return flagEnabled('horosa.perf.planetariumTimeEditDebounce');
 +}
 +
 +export function techniqueResultCacheEnabled(){

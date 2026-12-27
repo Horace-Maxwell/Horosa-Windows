@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/taixuan/TaiXuanMain.js
 +++ b/astrostudyui/src/components/taixuan/TaiXuanMain.js
-@@ -21,6 +21,8 @@ import { castTimeSeed } from '../../utils/fieldsDateTime';
+@@ -22,6 +22,8 @@ import { castTimeSeed } from '../../utils/fieldsDateTime';
  import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
  import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
  import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../utils/dayBoundary';   // 四柱须吃全局日界/晚子时(此前后端恒取缺省)
@@ -9,7 +9,7 @@
  import { isEntropySeed, manualSeedInputProblem, newEntropySeed, parseManualSeedInput } from '../../utils/trueRandom';
  
  const { TabPane } = Tabs;
-@@ -360,6 +362,10 @@ class TaiXuanMain extends Component{
+@@ -362,6 +364,10 @@ class TaiXuanMain extends Component{
  		this.setState({ seed: defaultSeed() });
  	}
  
@@ -20,7 +20,7 @@
  	async fetchPan(fields){
  		const dt = parseFieldsDateTime(fields);
  		if(!dt){
-@@ -382,6 +388,7 @@ class TaiXuanMain extends Component{
+@@ -384,6 +390,7 @@ class TaiXuanMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
@@ -28,7 +28,7 @@
  				saveModuleAISnapshotLazy('taixuan', ()=>buildSnapshotText(pan));
  			});
  		}catch(e){
-@@ -616,23 +623,31 @@ class TaiXuanMain extends Component{
+@@ -623,23 +630,31 @@ class TaiXuanMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

@@ -1,6 +1,5 @@
 import { Component } from 'react';
 import { Row, Col, Popover} from 'antd';
-import { BaZiMsg } from '../../msg/bazimsg';
 import { baziAgeText } from './baziAgeText';
 import { addDisplayYears } from '../../utils/dateStrSafe';
 import { resolveStarCharger } from './starChargerLazy';
@@ -51,7 +50,6 @@ class MDSYear extends Component{
 
 	render(){
 		let dir = this.props.value ? this.props.value : {};
-		let mainDirect = dir.mainDirect ? dir.mainDirect : {};
 		let subs = dir.subDirect ? dir.subDirect : [];
 		let startYear = dir.startYear;
 		let age = dir.age;

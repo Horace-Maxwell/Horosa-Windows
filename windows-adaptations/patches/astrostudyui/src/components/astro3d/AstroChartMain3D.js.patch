@@ -1,34 +1,23 @@
 --- a/astrostudyui/src/components/astro3d/AstroChartMain3D.js
 +++ b/astrostudyui/src/components/astro3d/AstroChartMain3D.js
-@@ -3,6 +3,7 @@ import { message } from 'antd';
- import AstroChart3D from './AstroChart3D';
- import Astro3DSettingsPanel from './Astro3DSettingsPanel';
+@@ -5,6 +5,7 @@ import Astro3DSettingsPanel from './Astro3DSettingsPanel';
+ import { STYLE_OPTIONS, STYLE_ARMILLARY, savedStyle } from './astro3dMain/sceneConst';
+ import { rememberLook } from './skyball/look';
  import { fetchChart3DState } from '../../services/astro3d';
 +import { registerStepPrefetcher, unregisterStepPrefetcher } from '../../utils/stepPrefetch';
  import AstroInfo from '../astro/AstroInfo';
  import AstroAspect from '../astro/AstroAspect';
  import AstroPlanet from '../astro/AstroPlanet';
-@@ -28,6 +29,8 @@ import * as AstroConst from '../../constants/AstroConst';
+@@ -32,6 +33,8 @@ import * as AstroConst from '../../constants/AstroConst';
  import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
  // 最小尺寸是屏幕可读意图(物理 px),壳缩放 z 下按 1/z 折算成布局 px;z=1 恒等。
  import { visualFloorPx } from '../../utils/zoomDomain';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
 +import { markPanelReady } from '../../utils/perfMark';
- 
- const TabPane = XQTabs.TabPane;
- const Option = XQSelect.Option;
-@@ -57,8 +60,10 @@ class AstroChartMain3D extends Component{
- 		this.state = {
- 			centerMode: 'geo',
- 			tabH: null,   // [右栏满高] 实测 tabs 内容高;null=回退旧扣高公式
-+			sideTab: '1',
- 			immersive: false,   // 页内全屏:收右栏与标题行,画布铺满本页(双击画布 / 按钮进出,Esc 退出)
- 		}
-+		this.changeSideTab = (key)=>{ this.setState({ sideTab: key }); };
- 		// 右栏 tabs 实测高:写死扣高(height-252)与各卡实际高度脱节 → 底部大空白;RO 量真值。
- 		this.attachSideTabsRO = (node)=>{
- 			if(!node || node === this._sideTabsNode || typeof ResizeObserver === 'undefined'){ return; }
-@@ -134,9 +139,8 @@ class AstroChartMain3D extends Component{
+ import { afterFirstChart } from '../../utils/afterFirstChart';
+ import { chart3dFirstSettleEnabled } from '../../utils/perfFlags';
+ import { warmCondOption } from '../../utils/optionIntent';
+@@ -154,9 +157,8 @@ class AstroChartMain3D extends Component{
  
  	// —— WS-2 全行星中心盘(中心体切换) ——
  
@@ -40,18 +29,24 @@
  		if(!f || !f.date || !f.date.value || !f.time || !f.time.value || !f.lat || !f.lon){
  			return null;
  		}
-@@ -236,10 +240,6 @@ class AstroChartMain3D extends Component{
- 		this.toggleImmersive();
+@@ -295,8 +297,16 @@ class AstroChartMain3D extends Component{
+ 		window.addEventListener('keydown', this.onImmersiveKeyDown);
+ 		if(this.state.look === STYLE_ARMILLARY){ this.wantBall(); }
+ 		else { afterFirstChart().then(()=>{ if(!this._gone){ loadBall().catch(()=>{}); } }); }
++		registerStepPrefetcher('astrochart3D', this.stepTasks);
  	}
  
--	componentDidMount(){
--		window.addEventListener('keydown', this.onImmersiveKeyDown);
--	}
--
++	// Charts centred on another body come from their own request.
++	stepTasks = (steppedFields)=>{
++		const center = this.state.centerMode;
++		const params = center === 'geo' ? null : this.buildChart3DParams(center, steppedFields);
++		return params ? [{ name: `chart3d:${center}`, path: '/chart3d/state', run: ()=>fetchChart3DState(params, { silent: true, retry: { retries: 0 } }) }] : [];
++	};
++
  	componentDidUpdate(prevProps){
  		// 非地心模式下盘数据变化(改时间/地点)→ 同中心重取 3D 状态原地刷新;
  		// 地心默认路径零涉(条件恒假)
-@@ -248,6 +248,9 @@ class AstroChartMain3D extends Component{
+@@ -305,6 +315,9 @@ class AstroChartMain3D extends Component{
  			&& this.props.value && !this.props.value.err){
  			this.applyCenterMode(this.state.centerMode);
  		}
@@ -61,59 +56,19 @@
  	}
  
  	changeGeo(rec){
-@@ -289,11 +292,35 @@ class AstroChartMain3D extends Component{
- 		return !wrapperPropsEqual(this.props, nextProps);
- 	}
- 
-+	componentDidMount(){
-+		window.addEventListener('keydown', this.onImmersiveKeyDown);
-+		this._stepPrefetcher = (steppedFields)=>{
-+			try{
-+				const center = this.state.centerMode;
-+				if(!center || center === 'geo'){ return []; }
-+				const params = this.buildChart3DParams(center, steppedFields);
-+				if(!params){ return []; }
-+				return [{
-+					name: `chart3d:${center}`,
-+					path: '/chart3d/state',
-+					run: ()=> fetchChart3DState(params, { silent: true, retry: { retries: 0 } }).catch(()=>{ }),
-+				}];
-+			}catch(e){
-+				return [];
-+			}
-+		};
-+		registerStepPrefetcher('astrochart3D', this._stepPrefetcher);
-+	}
-+
- 	componentWillUnmount(){
- 		clearTimeout(this._sideROT);
+@@ -353,6 +366,7 @@ class AstroChartMain3D extends Component{
  		clearTimeout(this._immersiveT);
  		if(this._sideRO){ this._sideRO.disconnect(); }
  		window.removeEventListener('keydown', this.onImmersiveKeyDown);
-+		if(this._stepPrefetcher){
-+			unregisterStepPrefetcher('astrochart3D', this._stepPrefetcher);
-+			this._stepPrefetcher = null;
-+		}
++		unregisterStepPrefetcher('astrochart3D', this.stepTasks);
  	}
  
- 	render(){
-@@ -349,6 +376,8 @@ class AstroChartMain3D extends Component{
- 			showhsys = false;
- 		}
- 
-+		const sideTab = (!showlots && this.state.sideTab === '4') ? '1' : this.state.sideTab;
-+
- 		let needChart3D = false;
- 		if((this.props.currentTab && this.props.currentTab === 'astrochart3D') || this.props.needChart3D){
- 			needChart3D = true;
-@@ -477,16 +506,19 @@ class AstroChartMain3D extends Component{
- 					<div className="horosa-3d-tabs-fill" ref={this.attachSideTabsRO}>
- 					{/* 非地心时右栏四页签仍是地心盘(/chart3d/state 只重算球体与轨道)→ 明说,不再让帮助的「整盘重算」误导 */}
- 					{this.state.centerMode && this.state.centerMode !== 'geo' ? <div className="horosa-3d-geo-note">以下信息 / 相位 / 行星 / 希腊点为地心盘（换心只作用于 3D 球体与轨道；单击提示按黄道设置取座）</div> : null}
--					<XQTabs defaultActiveKey="1" tabPosition='top' className="horosa-3d-tabs">
-+					<XQTabs activeKey={sideTab} onChange={this.changeSideTab} tabPosition='top' className="horosa-3d-tabs">
+ 	// 只有主盘的 3D(3D 星盘页)能化成平面盘;节气等别处借用这套组件时,页面上没有对应的平面盘
+@@ -560,14 +574,17 @@ class AstroChartMain3D extends Component{
+ 					<XQTabs activeKey={tabNow} onChange={this.changeTab} tabPosition='top' className={`horosa-3d-tabs${Ball ? ' skyball-tabs' : ''}`}>
+ 						{Ball ? <TabPane tab="细目" key="6"><Ball.SkyBallDetail engine={this.state.ballEngine} /></TabPane> : null}
  						<TabPane tab="信息" key="1">
-+							<FreezeSubTab active={sideTab === '1'}>{()=>(
++							<FreezeSubTab active={tabNow === '1'}>{()=>(
  							<AstroInfo height={tabHeight}
  								value={chartObj} fields={fields}
  								planetDisplay={this.props.planetDisplay}
@@ -123,18 +78,18 @@
 +							)}</FreezeSubTab>
  						</TabPane>
  						<TabPane tab="相位" key="2">
-+							<FreezeSubTab active={sideTab === '2'}>{()=>(
++							<FreezeSubTab active={tabNow === '2'}>{()=>(
  							<AstroAspect
  								value={chartObj} height={tabHeight}
  								lotsDisplay={this.props.lotsDisplay}
-@@ -494,26 +526,33 @@ class AstroChartMain3D extends Component{
+@@ -575,18 +592,23 @@ class AstroChartMain3D extends Component{
  								showPlanetHouseInfo={this.props.showPlanetHouseInfo}
  								showAstroMeaning={this.props.showAstroMeaning}
  							/>
 +							)}</FreezeSubTab>
  						</TabPane>
  						<TabPane tab="行星" key="3">
-+							<FreezeSubTab active={sideTab === '3'}>{()=>(
++							<FreezeSubTab active={tabNow === '3'}>{()=>(
  							<AstroPlanet
  								value={chartObj}
  								height={tabHeight}
@@ -145,23 +100,9 @@
  						</TabPane>
  						{showlots ? (
  							<TabPane tab="希腊点" key="4">
-+								<FreezeSubTab active={sideTab === '4'}>{()=>(
++								<FreezeSubTab active={tabNow === '4'}>{()=>(
  								<AstroLots value={chartObj} height={tabHeight} showAstroMeaning={this.props.showAstroMeaning}/>
 +								)}</FreezeSubTab>
  							</TabPane>
  						) : null}
- 						<TabPane tab="显示" key="5">
- 							{/* WS-1:显示设置迁右栏(替代画布内 lil-gui);engineTick=chartObj 变化触发面板重同步 */}
--							<Astro3DSettingsPanel
--								getEngine={()=>this.chart3dRef && this.chart3dRef.astro3d}
--								engineTick={chartObj ? chartObj.chartId : ''}
--							/>
-+							<FreezeSubTab active={sideTab === '5'} eager>
-+								<Astro3DSettingsPanel
-+									getEngine={()=>this.chart3dRef && this.chart3dRef.astro3d}
-+									engineTick={chartObj ? chartObj.chartId : ''}
-+								/>
-+							</FreezeSubTab>
- 						</TabPane>
- 					</XQTabs>
- 					</div>
+ 						{/* 显示设置(替代画布内 lil-gui);engineTick=chartObj 变化触发面板重同步 */}

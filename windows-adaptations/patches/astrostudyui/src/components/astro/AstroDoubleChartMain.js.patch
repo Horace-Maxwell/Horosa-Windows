@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/astro/AstroDoubleChartMain.js
 +++ b/astrostudyui/src/components/astro/AstroDoubleChartMain.js
-@@ -9,6 +9,7 @@ import AntisciaInfo from '../relative/AntisciaInfo';
- import * as AstroConst from '../../constants/AstroConst';
- import * as AstroText from '../../constants/AstroText';
- import { randomStr, } from '../../utils/helper';
+@@ -6,6 +6,7 @@ import AstroDoubleChart from './AstroDoubleChart';
+ import AspectInfo from '../relative/AspectInfo';
+ import MidpointInfo from '../relative/MidpointInfo';
+ import AntisciaInfo from '../relative/AntisciaInfo';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
  import '../../css/styles.less';
  
  const TabPane = Tabs.TabPane;
-@@ -28,9 +29,22 @@ class AstroCompare extends Component{
+@@ -25,9 +26,22 @@ class AstroCompare extends Component{
  		super(props);
  
  		this.state = {
@@ -32,9 +32,9 @@
  	}
  
  	render(){
-@@ -52,6 +66,11 @@ class AstroCompare extends Component{
- 			overflowX:'hidden',
- 		};
+@@ -44,6 +58,11 @@ class AstroCompare extends Component{
+ 		let showAntiscia = resobj.antiscias ? true : false;
+ 		let showMidpoint = resobj.midpoints ? true : false;
  
 +		let activeTab = this.state.activeTab;
 +		if((activeTab === '2' && !showAntiscia) || (activeTab === '3' && !showMidpoint)){
@@ -44,7 +44,7 @@
  		return (
  			<div>
  				<Row gutter={6}>
-@@ -65,54 +84,60 @@ class AstroCompare extends Component{
+@@ -57,54 +76,60 @@ class AstroCompare extends Component{
  						/>
  					</Col>
  					<Col span={7}>

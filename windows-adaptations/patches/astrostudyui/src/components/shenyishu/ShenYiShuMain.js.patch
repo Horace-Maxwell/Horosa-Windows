@@ -9,7 +9,7 @@
  
  import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
  import { ownedBoxSizeRef, narrowBoardVars } from '../../utils/boxSizeVars';
-@@ -320,6 +322,27 @@ class ShenYiShuMain extends Component{
+@@ -328,6 +330,27 @@ class ShenYiShuMain extends Component{
  		};
  	}
  
@@ -37,7 +37,7 @@
  	async fetchPan(fields){
  		const payload = this.buildPanPayload(fields);
  		if(!payload){
-@@ -339,6 +362,7 @@ class ShenYiShuMain extends Component{
+@@ -347,6 +370,7 @@ class ShenYiShuMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
@@ -45,7 +45,7 @@
  				saveModuleAISnapshotLazy('shenyishu', ()=>buildSnapshotText(pan));
  			});
  		}catch(e){
-@@ -608,25 +632,33 @@ class ShenYiShuMain extends Component{
+@@ -616,25 +640,33 @@ class ShenYiShuMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

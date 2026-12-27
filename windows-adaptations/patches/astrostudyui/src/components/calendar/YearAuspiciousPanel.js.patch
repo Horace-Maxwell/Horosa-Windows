@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/calendar/YearAuspiciousPanel.js
 +++ b/astrostudyui/src/components/calendar/YearAuspiciousPanel.js
-@@ -21,7 +21,10 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose })
+@@ -22,7 +22,10 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose })
  		[visible, year, events],
  	);
  
@@ -12,7 +12,7 @@
  	const activeCat = buckets[cat] ? cat : (catOptions[0] && catOptions[0].value);
  	const list = (buckets[activeCat] && buckets[activeCat].list) || [];
  
-@@ -44,6 +47,7 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose })
+@@ -45,6 +48,7 @@ export default function YearAuspiciousPanel({ year, visible, onPick, onClose })
  				<List
  					size='small'
  					dataSource={list}

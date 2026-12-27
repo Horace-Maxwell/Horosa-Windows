@@ -10,7 +10,7 @@
  import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
  import { recordNewChartSeeds } from '../../utils/newChartSeeds';
  import { message, } from 'antd';
-@@ -208,6 +211,32 @@ class AstroDirectMain extends Component{
+@@ -209,6 +212,32 @@ class AstroDirectMain extends Component{
  					hook[this.state.currentTab].fun(chartobj);
  				}
  			};
@@ -43,7 +43,7 @@
  		}
  
  	}
-@@ -1284,5 +1313,6 @@ class AstroDirectMain extends Component{
+@@ -1287,5 +1316,6 @@ class AstroDirectMain extends Component{
  
  export {
  	AstroDirectMain,

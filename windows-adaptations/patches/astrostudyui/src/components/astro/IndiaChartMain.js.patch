@@ -1,17 +1,23 @@
 --- a/astrostudyui/src/components/astro/IndiaChartMain.js
 +++ b/astrostudyui/src/components/astro/IndiaChartMain.js
-@@ -24,6 +24,10 @@ import { chartPanelMethods } from './indiaMain/chartPanels';
+@@ -8,7 +8,6 @@ import IndiaSbcChart from './IndiaSbcChart';
+ import IndiaTripatakiChart from './IndiaTripatakiChart';
+ import IndiaExtraTables from './indiaMain/IndiaExtraTables';
+ import { safeLocalStorageGet } from '../../utils/safeStorage';
+-import DateTime from '../comp/DateTime';
+ import SpaceTimePanel from '../comp/SpaceTimePanel';
+ import { createSteadyFrame } from '../../utils/steadyFrame';
+ import UpdatingBadge from '../common/UpdatingBadge';
+@@ -26,6 +25,8 @@ import { chartPanelMethods } from './indiaMain/chartPanels';
  import { tajakaPanelMethods } from './indiaMain/tajakaPanels';
  import { statePanelMethods } from './indiaMain/statePanels';
  import { prashnaPanelMethods } from './indiaMain/prashnaPanels';
 +import { canBuildIndiaChartParams, cloneIndiaFieldsForJyotish } from './indiaMain/jyotishData';
 +import { fieldsToParams, requestIndiaChartData } from './IndiaChart';
-+import { registerStepPrefetcher } from '../../utils/stepPrefetch';
-+import { stepPrefetchEnabled } from '../../utils/perfFlags';
  import { shortOptionLabel } from '../../utils/shortOptionLabel';
  import { subscribeUiScript } from '../../utils/uiEnglish';
- // 对外导出面不变:搬进子模块的导出原样重导出
-@@ -311,6 +315,13 @@ class IndiaChartMain extends Component{
+ import { registerStepPrefetcher, unregisterStepPrefetcher } from '../../utils/stepPrefetch';
+@@ -319,6 +320,13 @@ class IndiaChartMain extends Component{
  			this.lastDashaRequestKey = '';
  			this.lastObservedFieldsKey = '';
  			this.mainIndiaChartRef = null;
@@ -25,7 +31,7 @@
  
  		this.tmHook = {
  			getValue: null,
-@@ -355,10 +366,46 @@ class IndiaChartMain extends Component{
+@@ -363,10 +371,33 @@ class IndiaChartMain extends Component{
  				delete rest.chartnum;
  				return rest;
  			};
@@ -37,19 +43,6 @@
 +					}
 +				}catch(e){ }
 +			};
-+			if(stepPrefetchEnabled()){
-+				registerStepPrefetcher('indiachart', (steppedFields)=>{
-+					const params = this.buildIndiaPrefetchParams(steppedFields);
-+					if(!params){
-+						return [];
-+					}
-+					return [{
-+						name: 'india:chart',
-+						path: '/india/chart',
-+						run: ()=> requestIndiaChartData(params),
-+					}];
-+				});
-+			}
  		}
  
  	}
@@ -72,7 +65,7 @@
  	// 原 toggleTripataki 无任何 JSX 调用(死方法)已删:三旗盘唯一入口=左栏「中栏盘面」选三旗(changeStageMode)。
  
  	componentDidMount(){
-@@ -408,39 +455,15 @@ class IndiaChartMain extends Component{
+@@ -421,39 +452,15 @@ class IndiaChartMain extends Component{
  			: AstroConst.INDIA_NODE_TYPE_DEFAULT;
  		let jyotishFields = this.state.activeJyotishFields || fields;
  		let chartHeight = '100%';

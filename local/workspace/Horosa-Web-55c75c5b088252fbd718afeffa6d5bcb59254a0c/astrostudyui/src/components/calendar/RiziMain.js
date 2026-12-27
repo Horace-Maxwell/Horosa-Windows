@@ -1,4 +1,5 @@
 import React, { Component } from 'react';
+import ReactDOM from 'react-dom';
 import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
 import { Tag } from 'antd';
 import DateTime from '../comp/DateTime';
@@ -6,13 +7,15 @@ import RiziControls from './RiziControls';
 import HuangLiDayCard from './HuangLiDayCard';
 import { buildHuangliDay } from './huangliDay';
 import { personBazi, buildPersonalizedDates } from './riziEngine';
+import { isYearScanReady } from './yearAuspicious';
+import { riziWarmDirectEnabled } from '../../utils/perfFlags';
 import { buildRiziSnapshotText } from './riziSnapshot';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { parseDateParts } from '../../utils/dateStrSafe';
 import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../utils/dayBoundary';   // 当事人八字须随全局日界/晚子时
-import { markInteractionStart, markPanelReady } from '../../utils/perfMark';
-import { calendarPanelShouldUpdate } from './NongLiMain';
 import { pressable } from '../../utils/pressable';
+import { markPanelReady } from '../../utils/perfMark';
+import { keepElement } from '../../utils/keepElement';
 
 const MODULE = 'calendar-rizi';
 const ROLE_LABEL = { self: '本人', spouse: '配偶', family: '家人' };
@@ -25,57 +28,16 @@ function reasonTags(reasons) {
 	));
 }
 
-const RiziRankingList = React.memo(function RiziRankingList({ list, selectedYmd, onPick }) {
-	return (
-		<>
-			{list.map((d, i)=> (
-				<div key={d.ymd} className={`horosa-rizi-rankrow ${d.ymd === selectedYmd ? 'is-active' : ''}`} {...pressable(()=> onPick(d.ymd))}>
-					<span className={`horosa-rizi-rank-no ${i < 3 ? 'is-medal is-medal-' + (i + 1) : ''}`}>{i + 1}</span>
-					<span className='horosa-rizi-rank-date'>{d.ymd}</span>
-					<span className='horosa-rizi-rank-week'>周{d.week}</span>
-					<span className='horosa-rizi-rank-gz'>{d.ganzhi}</span>
-					<Tag className={`horosa-huangli-tag ${d.huangdao === '黄道' ? 'is-good' : 'is-neutral'}`}>{d.jianchu}</Tag>
-					<span className={`horosa-rizi-rank-score ${d.score >= 12 ? 'is-hi' : (d.score >= 10 ? 'is-mid' : 'is-lo')}`} data-horosa-i18n='rizscore'>{`${d.score}分`}</span>
-				</div>
-			))}
-		</>
-	);
-});
-
-const RiziDetail = React.memo(function RiziDetail({ list, selectedYmd }) {
-	const d = list.find((x)=> x.ymd === selectedYmd);
-	if (!d) { return <div className='horosa-empty-hint'>选择吉日查看理由与完整日课</div>; }
-	const { year: y, month: m, day: dd } = parseDateParts(d.ymd) || {};
-	return (
-		<div className='horosa-rizi-detail'>
-			<div className='horosa-tongshu-detail-head'>
-				<span className='horosa-tongshu-detail-date'>{d.ymd} {d.lunar}</span>
-				<Tag className='horosa-huangli-gz'>{d.ganzhi}日</Tag>
-				<Tag className='horosa-huangli-tag is-good'><span data-horosa-i18n='rizscore'>{`${d.score}分`}</span></Tag>
-			</div>
-			<div className='horosa-huangli-section'>
-				<div className='horosa-huangli-section-title'>为何吉 · 通书</div>
-				<div className='horosa-huangli-section-body'><div className='horosa-huangli-tags'>{reasonTags(d.tongshuReasons)}</div></div>
-			</div>
-			{(d.perPerson || []).map((pp, i)=> (
-				<div key={i} className='horosa-huangli-section'>
-					<div className='horosa-huangli-section-title'>{ROLE_LABEL[pp.role] || pp.role}{pp.name ? `（${pp.name}）` : ''} · 属{pp.shengxiao} · 得分 {pp.score}</div>
-					<div className='horosa-huangli-section-body'>
-						<div className='horosa-huangli-tags'>{(pp.reasons || []).length ? reasonTags(pp.reasons) : <span className='horosa-huangli-muted'>本命平和·无冲无扶</span>}</div>
-					</div>
-				</div>
-			))}
-			<div className='horosa-huangli-section'>
-				<div className='horosa-huangli-section-title'>完整老黄历日课</div>
-				<div className='horosa-huangli-section-body'><HuangLiDayCard day={buildHuangliDay(y, m, dd)} /></div>
-			</div>
-		</div>
-	);
-});
-
-const EMPTY_LIST = [];
-
 class RiziMain extends Component {
+	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
+	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
+	shouldComponentUpdate(nextProps, nextState){
+		if(nextState !== this.state){
+			return true;
+		}
+		return !wrapperPropsEqual(this.props, nextProps);
+	}
+
 	constructor(props) {
 		super(props);
 		this.state = {
@@ -94,16 +56,18 @@ class RiziMain extends Component {
 		this.onAddPerson = this.onAddPerson.bind(this);
 		this.onRemovePerson = this.onRemovePerson.bind(this);
 		this.recompute = this.recompute.bind(this);
-		this.selectRankRow = this.selectRankRow.bind(this);
 		this.deferRecompute = this.deferRecompute.bind(this);
 		this.saveAISnapshot = this.saveAISnapshot.bind(this);
+		this.settle = ()=>{ this.saveAISnapshot(); markPanelReady('calendar'); };
 		this.handleSnapshotRefreshRequest = this.handleSnapshotRefreshRequest.bind(this);
 	}
 
 	// 全年扫描（buildPersonalizedDates）冷启约 730ms 同步阻塞主线程 → 首次点日子馆/换年卡死点击。
 	// 改：先 setState 显「计算中」令 tab 即时切换、控件即时响应，再于下一宏任务跑重算（防抖：连点只算最后一次）。
+	// 这一年逐日算过了(换事项 / 换命主 / 切回看过的年份):剩下的只是评分排序,当场出榜,不垫「计算中」。
 	deferRecompute() {
-		if (this._recomputeTimer) { clearTimeout(this._recomputeTimer); }
+		if (this._recomputeTimer) { clearTimeout(this._recomputeTimer); this._recomputeTimer = null; }
+		if (riziWarmDirectEnabled() && isYearScanReady(this.state.year)) { this.recompute(); return; }
 		if (!this.state.computing) { this.setState({ computing: true }); }
 		this._recomputeTimer = setTimeout(()=>{
 			this._recomputeTimer = null;
@@ -147,39 +111,22 @@ class RiziMain extends Component {
 			// 选中：保留当前选择（若仍在榜），否则取榜首。
 			const list = result.list || [];
 			const keep = this.state.selectedYmd && list.some((d)=> d.ymd === this.state.selectedYmd);
-			if (!keep) { this.setState({ selectedYmd: list[0] ? list[0].ymd : null }, ()=>{ this.saveAISnapshot(); markPanelReady('calendar'); }); }
-			else { this.saveAISnapshot(); markPanelReady('calendar'); }
+			if (!keep) { this.setState({ selectedYmd: list[0] ? list[0].ymd : null }, this.settle); }
+			else { this.settle(); }
 		});
 	}
 
-	onChange(patch) {
-		markInteractionStart('calendar');
-		this.setState(patch, this.deferRecompute);
-	}
+	onChange(patch) { this.setState(patch, this.deferRecompute); }
 	onPersonChange(id, patch) {
-		markInteractionStart('calendar');
 		this.setState({ persons: this.state.persons.map((p)=> (p.id === id ? { ...p, ...patch } : p)) }, this.deferRecompute);
 	}
 	onAddPerson(role) {
-		markInteractionStart('calendar');
 		this.setState({ persons: [...this.state.persons, { id: nextId(), role, name: '', date: new DateTime(), gender: role === 'spouse' ? 0 : 1 }] }, this.deferRecompute);
 	}
 	onRemovePerson(id) {
-		markInteractionStart('calendar');
 		this.setState({ persons: this.state.persons.filter((p)=> p.id !== id) }, this.deferRecompute);
 	}
-	toggleShowAll() {
-		markInteractionStart('calendar');
-		this.setState({ showAll: !this.state.showAll }, this.deferRecompute);
-	}
-
-	selectRankRow(ymd) {
-		markInteractionStart('calendar');
-		this.setState({ selectedYmd: ymd }, ()=>{
-			this.saveAISnapshot();
-			markPanelReady('calendar');
-		});
-	}
+	toggleShowAll() { this.setState({ showAll: !this.state.showAll }, this.deferRecompute); }
 
 	saveAISnapshot() {
 		const persons = this.state.personsWithBazi || this.state.persons.map((p)=> ({ ...p, bazi: this.baziOf(p) }));
@@ -191,6 +138,11 @@ class RiziMain extends Component {
 	handleSnapshotRefreshRequest(evt) {
 		const moduleName = evt && evt.detail ? evt.detail.module : '';
 		if (moduleName !== MODULE) { return; }
+		// 榜还没排出来就来要正文(刚点进来就导出):当场排完再写
+		if (!this.state.result) {
+			if (this._recomputeTimer) { clearTimeout(this._recomputeTimer); this._recomputeTimer = null; }
+			ReactDOM.flushSync(()=>this.recompute());
+		}
 		const text = this.saveAISnapshot();
 		if (text && evt && evt.detail && typeof evt.detail === 'object') { evt.detail.snapshotText = text; }
 	}
@@ -204,20 +156,11 @@ class RiziMain extends Component {
 		if (this._recomputeTimer) { clearTimeout(this._recomputeTimer); this._recomputeTimer = null; }
 	}
 
-	shouldComponentUpdate(nextProps, nextState) {
-		return calendarPanelShouldUpdate(this.props, nextProps, this.state, nextState);
-	}
-
-	currentList() {
-		const result = this.state.result;
-		return (result && result.list) || EMPTY_LIST;
-	}
-
 	renderRanking() {
 		const result = this.state.result;
-		const list = this.currentList();
+		const list = (result && result.list) || [];
 		if (this.state.computing && !list.length) { return <div className='horosa-empty-hint'>正在计算全年吉日…</div>; }
-		if (!list.length) { return <div className='horosa-empty-hint'>请输入当事人生辰，或本年该事项无合适吉日</div>; }
+		if (!list.length) { return <div className='horosa-empty-hint'>这一年没有合适的吉日</div>; }
 		const total = result.count || list.length;
 		return (
 			<div className='horosa-rizi-ranking'>
@@ -232,16 +175,54 @@ class RiziMain extends Component {
 						) : null}
 					</span>
 				</div>
-				<RiziRankingList list={list} selectedYmd={this.state.selectedYmd} onPick={this.selectRankRow} />
+				{list.map((d, i)=> (
+					<div key={d.ymd} className={`horosa-rizi-rankrow ${d.ymd === this.state.selectedYmd ? 'is-active' : ''}`} {...pressable(()=> this.setState({ selectedYmd: d.ymd }, this.settle))}>
+						<span className={`horosa-rizi-rank-no ${i < 3 ? 'is-medal is-medal-' + (i + 1) : ''}`}>{i + 1}</span>
+						<span className='horosa-rizi-rank-date'>{d.ymd}</span>
+						<span className='horosa-rizi-rank-week'>周{d.week}</span>
+						<span className='horosa-rizi-rank-gz'>{d.ganzhi}</span>
+						<Tag className={`horosa-huangli-tag ${d.huangdao === '黄道' ? 'is-good' : 'is-neutral'}`}>{d.jianchu}</Tag>
+						<span className={`horosa-rizi-rank-score ${d.score >= 12 ? 'is-hi' : (d.score >= 10 ? 'is-mid' : 'is-lo')}`} data-horosa-i18n='rizscore'>{`${d.score}分`}</span>
+					</div>
+				))}
 			</div>
 		);
 	}
 
 	renderDetail() {
-		return <RiziDetail list={this.currentList()} selectedYmd={this.state.selectedYmd} />;
+		const list = (this.state.result && this.state.result.list) || [];
+		const d = list.find((x)=> x.ymd === this.state.selectedYmd);
+		if (!d) { return <div className='horosa-empty-hint'>选择吉日查看理由与完整日课</div>; }
+		const { year: y, month: m, day: dd } = parseDateParts(d.ymd) || {};   // 日期串单源拆(年带符号)
+		return (
+			<div className='horosa-rizi-detail'>
+				<div className='horosa-tongshu-detail-head'>
+					<span className='horosa-tongshu-detail-date'>{d.ymd} {d.lunar}</span>
+					<Tag className='horosa-huangli-gz'>{d.ganzhi}日</Tag>
+					<Tag className='horosa-huangli-tag is-good'><span data-horosa-i18n='rizscore'>{`${d.score}分`}</span></Tag>
+				</div>
+				<div className='horosa-huangli-section'>
+					<div className='horosa-huangli-section-title'>为何吉 · 通书</div>
+					<div className='horosa-huangli-section-body'><div className='horosa-huangli-tags'>{reasonTags(d.tongshuReasons)}</div></div>
+				</div>
+				{(d.perPerson || []).map((pp, i)=> (
+					<div key={i} className='horosa-huangli-section'>
+						<div className='horosa-huangli-section-title'>{ROLE_LABEL[pp.role] || pp.role}{pp.name ? `（${pp.name}）` : ''} · 属{pp.shengxiao} · 得分 {pp.score}</div>
+						<div className='horosa-huangli-section-body'>
+							<div className='horosa-huangli-tags'>{(pp.reasons || []).length ? reasonTags(pp.reasons) : <span className='horosa-huangli-muted'>本命平和·无冲无扶</span>}</div>
+						</div>
+					</div>
+				))}
+				<div className='horosa-huangli-section'>
+					<div className='horosa-huangli-section-title'>完整老黄历日课</div>
+					<div className='horosa-huangli-section-body'><HuangLiDayCard day={buildHuangliDay(y, m, dd)} /></div>
+				</div>
+			</div>
+		);
 	}
 
 	render() {
+		const { result, selectedYmd, computing, showAll } = this.state;
 		let height = this.props.height ? this.props.height : 760;
 		if (height === '100%') { height = '100%'; } else { height = height - 30; }
 		return (
@@ -254,8 +235,8 @@ class RiziMain extends Component {
 						onAddPerson={this.onAddPerson} onRemovePerson={this.onRemovePerson}
 					/>
 				</aside>
-				<section className='horosa-tongshu-mid'>{this.renderRanking()}</section>
-				<aside className='horosa-tongshu-right'>{this.renderDetail()}</aside>
+				<section className='horosa-tongshu-mid'>{keepElement(this, '_ranking', [result, selectedYmd, computing, showAll], ()=>this.renderRanking())}</section>
+				<aside className='horosa-tongshu-right'>{keepElement(this, '_detail', [result, selectedYmd], ()=>this.renderDetail())}</aside>
 			</div>
 		);
 	}

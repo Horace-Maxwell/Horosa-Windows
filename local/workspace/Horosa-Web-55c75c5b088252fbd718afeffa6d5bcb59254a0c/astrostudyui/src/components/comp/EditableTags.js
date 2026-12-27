@@ -57,7 +57,7 @@ class EditableTags extends Component{
 			<Tag key={index} closable={editable}
 				onClose={(e) => this.closeTag(tag)}
 			>
-				{txt}
+				<span data-horosa-own="">{txt}</span>
 			</Tag>
 		);
 
@@ -70,7 +70,7 @@ class EditableTags extends Component{
 						onConfirm={(e)=>this.closeTag(tag)}
 					>
 						<Tag key='tag' closable={false}>
-							{txt}
+							<span data-horosa-own="">{txt}</span>
 						</Tag>
 					</XQPopconfirm>
 	
@@ -78,7 +78,7 @@ class EditableTags extends Component{
 			}else{
 				tagdom = (
 					<Tag key={index} closable={false}>
-						{txt}
+						<span data-horosa-own="">{txt}</span>
 					</Tag>
 				);
 			}

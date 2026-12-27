@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/zeri/QimenZeriMain.js
 +++ b/astrostudyui/src/components/zeri/QimenZeriMain.js
-@@ -20,6 +20,7 @@ import { scanQimen, explainQimenAt, buildQimenScanSeeds } from '../../divination
+@@ -19,6 +19,7 @@ import { scanQimen, explainQimenAt, buildQimenScanSeeds } from '../../divination
  import { buildQimenZeriSnapshotExtra } from '../../divination/zeri/qimenZeriSnapshot';
  import { qimenZeriSchemeStore } from '../../divination/zeri/schemeStore';
  import { leadingYearOf } from '../../utils/dateStrSafe';
 +import { markPanelReady } from '../../utils/perfMark';
  
+ // 一条条件都没有:「择日」左栏先给现成的问法
  function initialTree(){
- 	return { ...newQimenGroup('all'), children: [newQimenLeaf('pattern_ji')] };
-@@ -425,16 +426,16 @@ export default class QimenZeriMain extends Component{
+@@ -446,16 +447,16 @@ export default class QimenZeriMain extends Component{
  			if(this.unmounted || !scanRunIsCurrent(this, run)){
  				return;
  			}
@@ -23,8 +23,8 @@
 -				this.setState({ scanning: false, progress: null, results: this.state.results || [], cancelled: { at: this._scanAt || '' } });
 +				this.setState({ scanning: false, progress: null, results: this.state.results || [], cancelled: { at: this._scanAt || '' } }, ()=>{ markPanelReady('zeri'); });
  			}else{
--				this.setState({ scanning: false, progress: null, scanErr: (e && e.message) || '找局失败' });
-+				this.setState({ scanning: false, progress: null, scanErr: (e && e.message) || '找局失败' }, ()=>{ markPanelReady('zeri'); });
+-				this.setState({ scanning: false, progress: null, scanErr: (e && e.message) || '找局失败', ...brokenScanState(this) });
++				this.setState({ scanning: false, progress: null, scanErr: (e && e.message) || '找局失败', ...brokenScanState(this) }, ()=>{ markPanelReady('zeri'); });
  			}
  		}
  	}

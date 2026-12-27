@@ -12,12 +12,12 @@
  // R4-B2(horosa_prefetch_registry_v1):/ziwei/birth 步进预取登记 + 本地漏斗 settle 武装。
  import { registerStepPrefetcher, unregisterStepPrefetcher } from '../../utils/stepPrefetch';
  import { armStepPrefetch } from '../../utils/stepPrefetchArm';
-+import { markPanelReady, markInteractionStart } from '../../utils/perfMark';
++import { markPanelReady } from '../../utils/perfMark';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
  import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
  import { Row, Col, message } from 'antd';
  import { XQButton as Button, XQModal as Modal, XQTabs as Tabs, XQSegmented as Segmented, XQSpin as Spin } from '../xq-ui';
-@@ -36,6 +39,34 @@ import { buildZiweiBirthParams, localEngineMemoKey, sanPanMemoTag } from './main
+@@ -38,6 +41,34 @@ import { buildZiweiBirthParams, localEngineMemoKey, sanPanMemoTag } from './main
  export { buildZiweiBirthParams, warmZiweiBirth, buildZiweiSnapshotForParams, ZW_ENGINE_SWITCH_KEYS, applyZiweiRecordOverride, localEngineMemoKey } from './main/headless';
  const TabPane = Tabs.TabPane;
  
@@ -52,7 +52,7 @@
  
  
  class ZiWeiMain extends Component{
-@@ -55,6 +86,7 @@ class ZiWeiMain extends Component{
+@@ -57,6 +88,7 @@ class ZiWeiMain extends Component{
  			// 运限单一真值源（需求1）：命盘九宫格与运限 tab(ZWLuckPanel) 共读写；默认空＝无运限(本命四化+自化)。
  			// dirIndex / luckMingIndex / 各宫运限标签 / 四化滑窗 全由 luckSel 派生(见 render)。
  			luckSel: emptyLuckSel(),
@@ -60,7 +60,7 @@
  		};
  
  		this.unmounted = false;
-@@ -75,6 +107,8 @@ class ZiWeiMain extends Component{
+@@ -77,6 +109,8 @@ class ZiWeiMain extends Component{
  		this.onLuckSelChange = this.onLuckSelChange.bind(this);
  		this.onTonglianHighlight = this.onTonglianHighlight.bind(this);
  		this.handleSnapshotRefreshRequest = this.handleSnapshotRefreshRequest.bind(this);
@@ -69,7 +69,7 @@
  
  		if(this.props.hook){
  			this.props.hook.fun = (fields)=>{
-@@ -108,16 +142,16 @@ class ZiWeiMain extends Component{
+@@ -110,16 +144,16 @@ class ZiWeiMain extends Component{
  					if(!params){
  						return [];
  					}
@@ -93,33 +93,21 @@
  					}];
  				};
  				registerStepPrefetcher('ziwei', this._ziweiStepPrefetcher);
-@@ -141,6 +175,9 @@ class ZiWeiMain extends Component{
- 			if(Object.prototype.hasOwnProperty.call(patch, '__stepHint')){
- 				delete patch.__stepHint;
- 			}
-+			if(confirmed || !Object.prototype.hasOwnProperty.call(field || {}, '__confirmed')){
-+				markInteractionStart('ziwei');
-+			}
- 			// 「新盘种子」:独立紫微页亲手改「时间算法」= 全局时间算法缺省(与设置弹窗同一仓);择日内嵌 / 截图挂载不记
- 			if(!this.props.techniqueScope && patch.timeAlg !== undefined){
- 				recordNewChartSeeds({ timeAlg: patch.timeAlg });
-@@ -223,11 +260,13 @@ class ZiWeiMain extends Component{
+@@ -225,11 +259,11 @@ class ZiWeiMain extends Component{
  		const isSame = sel.daxian && sel.daxian.mingIndex === value;
  		const noDeeper = !sel.liunian && !sel.liuyue && !sel.liuri && !sel.liushi;
  		if(isSame && noDeeper){
 -			this.setState({ luckSel: emptyLuckSel() });
-+			markInteractionStart('ziwei');
 +			this.setState({ luckSel: emptyLuckSel() }, ()=>{ markPanelReady('ziwei'); });
  			return;
  		}
  		const item = buildDaxianItems(chart).find((d)=> d.mingIndex === value) || null;
 -		this.setState({ luckSel: luckSelectDaxian(chart, item, sel) });
-+		markInteractionStart('ziwei');
 +		this.setState({ luckSel: luckSelectDaxian(chart, item, sel) }, ()=>{ markPanelReady('ziwei'); });
  	}
  
  	genParams(fields){
-@@ -252,10 +291,12 @@ class ZiWeiMain extends Component{
+@@ -254,10 +288,12 @@ class ZiWeiMain extends Component{
  		// 新盘到达单次 setState 整体替换)。关 silentTechniquePanels 开关=旧全屏。
  		this.setState({ updating: true });
  		const [data, rules] = await Promise.all([
@@ -134,9 +122,9 @@
 +					silent: silentTechniquePanelsEnabled(),
 +				}),
  			ziweirulesCached({}),
+ 			loadPlainGlossWithin(1500),   // 星曜悬停的白话一句,与判语一起到齐再画(慢了 / 失败都不挡排盘)
  		]);
- 		if(this.unmounted || seq !== this._zwReqSeq){
-@@ -349,6 +390,7 @@ class ZiWeiMain extends Component{
+@@ -353,6 +389,7 @@ class ZiWeiMain extends Component{
  		};
  
  		this.setState(st, ()=>{
@@ -144,7 +132,7 @@
  			// R4-B2(b′):紫微步进走本地漏斗(onFieldsChange→astro/save+直调本方法,不经
  			// fetchByFields)⇒ settle 武装必须在这里自己做,否则登记的 /ziwei/birth 预取器
  			// 在本页步进路径上永不触发。skipChart:/chart 不在本页步进路径上(chartFree)。
-@@ -504,9 +546,22 @@ class ZiWeiMain extends Component{
+@@ -513,9 +550,20 @@ class ZiWeiMain extends Component{
  		});
  	}
  
@@ -152,7 +140,6 @@
 +		if(key === this.state.rightTab){
 +			return;
 +		}
-+		markInteractionStart('ziwei');
 +		this.setState({ rightTab: key }, ()=>{ markPanelReady('ziwei'); });
 +	}
 +
@@ -163,31 +150,29 @@
  	// 运限 tab(ZWLuckPanel) 受控上报：直接落 luckSel 单一真值源（与九宫格同源）。选运限层即清童限高亮(互斥)。
  	onLuckSelChange(next){
 -		this.setState({ luckSel: next || emptyLuckSel(), tonglianHi: null });
-+		markInteractionStart('ziwei');
 +		this.setState({ luckSel: next || emptyLuckSel(), tonglianHi: null }, ()=>{ markPanelReady('ziwei'); });
  	}
  
  	// 童限/中限点选:高亮对应本命宫(金框);再点同宫取消。与 luckSel 互斥(设童限即以其为高亮源)。
-@@ -570,7 +625,8 @@ class ZiWeiMain extends Component{
+@@ -579,7 +627,7 @@ class ZiWeiMain extends Component{
  		if(ln){
  			sel = luckSelectLiunian(chart, ln, sel);
  		}
 -		this.setState({ luckSel: sel });
-+		markInteractionStart('ziwei');
 +		this.setState({ luckSel: sel }, ()=>{ markPanelReady('ziwei'); });
  	}
  
  	// 快捷栏契约:原 6 个占星推运跨页键(主限/法达/小限/返照/合盘/星运)=跨页导航滥用,全撤;
-@@ -588,7 +644,7 @@ class ZiWeiMain extends Component{
+@@ -597,7 +645,7 @@ class ZiWeiMain extends Component{
  				hasResult={hasChart}
  				extras={[
  					{ key: 'luckToday', label: '运限对齐今天', icon: 'quickTransit', onClick: ()=>this.alignLuckToToday() },
 -					{ key: 'luckClear', label: '清除运限', icon: 'quickReturn', disabled: !hasChart || !hasLuck, onClick: ()=>this.setState({ luckSel: emptyLuckSel() }) },
-+					{ key: 'luckClear', label: '清除运限', icon: 'quickReturn', disabled: !hasChart || !hasLuck, onClick: ()=>{ markInteractionStart('ziwei'); this.setState({ luckSel: emptyLuckSel() }, ()=>{ markPanelReady('ziwei'); }); } },
++					{ key: 'luckClear', label: '清除运限', icon: 'quickReturn', disabled: !hasChart || !hasLuck, onClick: ()=>{ this.setState({ luckSel: emptyLuckSel() }, ()=>{ markPanelReady('ziwei'); }); } },
  				]}
  				note={()=>this.openDrawer('memo')}
  				dispatch={this.props.dispatch}
-@@ -643,7 +699,12 @@ class ZiWeiMain extends Component{
+@@ -652,7 +700,12 @@ class ZiWeiMain extends Component{
  	// 收益:宿主因无关状态重渲时,本重组件整树不再白跑。关 chartSCU 开关 = 恒重渲旧行为。
  	shouldComponentUpdate(nextProps, nextState){
  		if(nextState !== this.state){
@@ -201,7 +186,7 @@
  		}
  		return !wrapperPropsEqual(this.props, nextProps);
  	}
-@@ -828,7 +889,7 @@ class ZiWeiMain extends Component{
+@@ -837,7 +890,7 @@ class ZiWeiMain extends Component{
  			height = height - 40
  		}
  
@@ -210,7 +195,7 @@
  		// 晚子双盘(WP-8):当日盘为 primary、次日盘挂 chart.dualAlt;选「次日盘」则下游全用 dualAlt(luck/info/盘面一致)。
  		const dualAlt = chart && chart.dualAlt ? chart.dualAlt : null;
  		if(dualAlt && this.state.dualView === 'next'){ chart = dualAlt; }
-@@ -901,25 +962,39 @@ class ZiWeiMain extends Component{
+@@ -910,25 +963,39 @@ class ZiWeiMain extends Component{
  						</div>
  						<div className="horosa-inspector-panel horosa-astro-content-panel horosa-ziwei-info-panel">
  							{/* 星阙金 W1 试点:XQTabs 自带 xq-tabs 基线(金 ink-bar 2px+三态字色);W2 全量收编 content-tabs 族 */}

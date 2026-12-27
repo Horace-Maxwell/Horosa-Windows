@@ -9,7 +9,7 @@
  import WuZhaoBoard from './WuZhaoBoard';
  
  import { notePendingTime, pendingTimePatch, clearPendingTimeOnFieldsChange } from '../../utils/pendingTimeDraft';
-@@ -658,6 +660,7 @@ class WuZhaoMain extends Component{
+@@ -659,6 +661,7 @@ class WuZhaoMain extends Component{
  				return;
  			}
  			this.setState({ pan, panSig: castSig, loading: false }, ()=>{
@@ -17,7 +17,7 @@
  				saveModuleAISnapshotLazy('wuzhao', ()=>buildSnapshotText(pan));
  			});
  		}catch(e){
-@@ -1254,32 +1257,46 @@ class WuZhaoMain extends Component{
+@@ -1259,32 +1262,46 @@ class WuZhaoMain extends Component{
  		return (
  			<Tabs activeKey={activeKey} onChange={this.setRightPanelTab} defaultActiveKey="overview" tabPosition="top" className="horosa-huangji-tabs">
  				<TabPane tab="概览" key="overview">

@@ -9,7 +9,7 @@
  const PY_FACADES = Object.keys(PY_SOURCE_SETS);
  const pyModule = (rel)=>rel.replace(/\.py$/, '').split('/').join('.');
  
-@@ -185,13 +185,13 @@ describe('拆成子模块的大文件 · 登记表合同', ()=>{
+@@ -182,13 +182,13 @@ describe('拆成子模块的大文件 · 登记表合同', ()=>{
  		expect({ depth, min }).toEqual({ depth: 0, min: 0 });
  	});
  
@@ -25,7 +25,7 @@
  	});
  });
  
-@@ -403,7 +403,7 @@ describe('读源码的测试 · 写法合同(全集读法不许被绕过 / 截
+@@ -399,7 +399,7 @@ describe('读源码的测试 · 写法合同(全集读法不许被绕过 / 截
  				if(new RegExp(`['"\`]${segs[segs.length - 2]}['"\`]\\s*,\\s*['"\`]${segs[segs.length - 1].replace('.', '\\.')}['"\`]`).test(src)){ return true; }
  				return [...src.matchAll(/['"\`](\.\.?\/[^'"\`\n]+)['"\`]/g)].some((m)=>path.resolve(path.dirname(f), m[1]) === path.join(SRC, rel));
  			}).map(([rel])=>rel);

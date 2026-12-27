@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/__tests__/stepPrefetch.test.js
 +++ b/astrostudyui/src/utils/__tests__/stepPrefetch.test.js
-@@ -181,7 +181,7 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
+@@ -184,7 +184,7 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
  	// 改为 kentang deterministic 15 条逐条枚举 + 通用计算端点族 + /bazi 精确条目。
  	test('允许集快照(增删须过此关)', () => {
  		expect(PREFETCH_ALLOWED_PATHS).toEqual([
@@ -9,7 +9,7 @@
  			'/india/', '/germany/', '/modern/', '/astroextra/', '/nongli/', '/jieqi/',
  			'/bazi/birth', '/bazi/direct',
  			'/qimen/pan', '/taiyi/pan', '/jinkou/pan', '/wangji/pan', '/wuzhao/pan',
-@@ -244,3 +244,105 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
+@@ -247,3 +247,105 @@ describe('🔴 纪律:白名单绝不含随机/AI 端点', () => {
  		expect(getStepPrefetcher('dunjia')).toBe(undefined);
  	});
  });

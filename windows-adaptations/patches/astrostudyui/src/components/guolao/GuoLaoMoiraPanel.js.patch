@@ -1,15 +1,16 @@
 --- a/astrostudyui/src/components/guolao/GuoLaoMoiraPanel.js
 +++ b/astrostudyui/src/components/guolao/GuoLaoMoiraPanel.js
-@@ -1,4 +1,7 @@
+@@ -1,5 +1,8 @@
 +import { memo, useState } from 'react';
 +import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
+ import { toDashDate } from '../../utils/dateStrSafe';
  import { XQTabs as Tabs } from '../xq-ui';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
  import * as AstroConst from '../../constants/AstroConst';
  import * as AstroText from '../../constants/AstroText';
- import { moiraMergeStellarRelationRows as mergeStellarRelationRows, moiraBuildLimitTable as buildLimitTable, moiraBirthYearBasis as birthYearBasis, moiraCurrentLimitIndex as currentLimitIndex, MOIRA_PLANET_DEFS, moiraNormDegree as norm, moiraStemBranchForYear as stemBranchForYear, moiraFormatGodName as formatGodName, } from './GuoLaoMoiraWheel';
-@@ -11,6 +14,18 @@ import { PALACE_LORD as GL_PALACE_LORD, SU28 as GL_SU28, SU28_DEGREE_LORD as GL_
- import { computeDongwei as glDongwei, computeXiaoxian as glXiaoxian, computeTongxian as glTongxian, computeYuexian as glYuexian } from './guolaoTransit';
+ import { moiraMansionDisplayName as mansionDisplayName, moiraMansionDisplayText as mansionDisplayText, moiraMergeStellarRelationRows as mergeStellarRelationRows, moiraBuildLimitTable as buildLimitTable, moiraBirthYearBasis as birthYearBasis, moiraCurrentLimitIndex as currentLimitIndex, MOIRA_PLANET_DEFS, moiraNormDegree as norm, moiraStemBranchForYear as stemBranchForYear, moiraFormatGodName as formatGodName, } from './GuoLaoMoiraWheel';
+@@ -12,6 +15,18 @@ import { guolaoSunriseMode } from './main/params';
+ import { computeDongwei as glDongwei, computeXiaoxian as glXiaoxian, computeTongxian as glTongxian, computeYuexianYear as glYuexianYear } from './guolaoTransit';
  import './GuoLaoMoiraPanel.less';
  
 +function lazyOnce(fn){
@@ -27,7 +28,7 @@
  // 三主(命主/身主/度主)+ 命宫配干(五虎遁)+ 生年化曜:纯前端从命/身宫地支 + 命度宿 + 年干派生(古法立成)。
  const GL_GAN = '甲乙丙丁戊己庚辛壬癸';
  const GL_ZHI = '子丑寅卯辰巳午未申酉戌亥';
-@@ -790,21 +805,6 @@ function hasRenderableChart(rootValue){
+@@ -866,21 +881,6 @@ function hasRenderableChart(rootValue){
  	return safeList(rootValue && rootValue.chart && rootValue.chart.objects).length > 0;
  }
  
@@ -49,7 +50,7 @@
  // 右栏「命身与限度」「三主·命宫配干·化曜」「难仇恩用」「飞限·童限·小限·月限·限度」「行运法」
  // 诸卡的事实层单源:面板渲染与 AI 快照([起盘信息] 命度/身度/宿主行、[三主与化曜]、[限法实算])都从这里取值,
  // 保证「页面显示什么、快照就写什么」。纯函数、零 React。transitValue 缺(无头挂载)时,月限所需的流年月支
-@@ -960,7 +960,23 @@ export function buildGuolaoMoiraInfoFacts(input){
+@@ -1036,7 +1036,23 @@ export function buildGuolaoMoiraInfoFacts(input){
  	};
  }
  
@@ -74,8 +75,8 @@
  	const rootValue = props.rootValue || {};
  	const value = props.value || ((!props.loading && hasRenderableChart(rootValue)) ? buildPanelFallbackValue(rootValue) : null);
  	const birthChart = rootValue.chart || {};
-@@ -998,10 +1014,10 @@ export default function GuoLaoMoiraPanel(props){
- 	const styleWarning = value.styleWarning || (unverifiedPatternSource ? '当前接口返回的是旧版 Horosa 近似格局，不是 Moira 本体的政余喜格/忌格；已屏蔽为正式格局输出。' : '');
+@@ -1074,10 +1090,10 @@ export default function GuoLaoMoiraPanel(props){
+ 	const styleWarning = value.styleWarning || (unverifiedPatternSource ? '这份格局是旧版的近似结果，不列作政余喜格、忌格。' : '');
  	const patterns = unverifiedPatternSource ? [] : safeList(value.patterns);
  	const planets = safeList(value.planets);
 -		const natalPlanetRows = buildPlanetRows(birthChart, planets);
@@ -89,7 +90,7 @@
  		const godHits = safeList(value.godHits);
  		const yearStars = safeMap(value.yearStars);
  		const birthYearStars = safeMap(yearStars.birth);
-@@ -1010,7 +1026,7 @@ export default function GuoLaoMoiraPanel(props){
+@@ -1086,7 +1102,7 @@ export default function GuoLaoMoiraPanel(props){
  		const transitYearStars = safeList(value.transitYearStars);
  		const transitGodHits = safeList(value.transitGodHits);
  		const houses = safeList(value.houses);
@@ -98,8 +99,8 @@
  	const { birthYear, transitYear, birthYearText, transitYearText, age } = infoFacts;
  	const apparentSolar = pickDeep(rootValue, ['apparentSolar', 'apparent_solar', 'apparentSolarTime', 'solarTime', 'trueSolarTime']) || (birthChart.nongli && birthChart.nongli.birth);
  	const sunrise = pickDeep(rootValue, ['sunrise', 'sunRise', 'sunriseTime', 'sunRiseTime', 'sun_rise', 'guolaoSunRiseTime']);
-@@ -1019,10 +1035,8 @@ export default function GuoLaoMoiraPanel(props){
- 	const moonset = pickDeep(rootValue, ['moonset', 'moonSet', 'moonsetTime', 'moonSetTime', 'moon_set']);
+@@ -1096,10 +1112,8 @@ export default function GuoLaoMoiraPanel(props){
+ 	const riseEdge = guolaoSunriseMode(props.fields) === 'apparent' ? '上缘' : '日心';   // 这两个时刻按「日出 / 日没口径」算
  	const hasRiseSet = sunrise || sunset || moonrise || moonset;
  
 -	return (
@@ -111,7 +112,7 @@
  				<Section title="起盘与流年">
  				<KeyValueGrid items={[
  					{label: '计算法', value: '地心计算法'},
-@@ -1173,7 +1187,7 @@ export default function GuoLaoMoiraPanel(props){
+@@ -1258,7 +1272,7 @@ export default function GuoLaoMoiraPanel(props){
  				})()}
  
  				</>) },
@@ -120,7 +121,7 @@
  				<Section title="宫位化曜（本命 / 流年）">
  					<YearSignMergedTable natalRows={natalYearStars} transitRows={transitYearStars} />
  				</Section>
-@@ -1185,11 +1199,11 @@ export default function GuoLaoMoiraPanel(props){
+@@ -1270,11 +1284,11 @@ export default function GuoLaoMoiraPanel(props){
  				) : null}
  
  				<Section title="本命星点动态（庙旺所属 · 速度）">
@@ -134,16 +135,15 @@
  				</Section>
  
  				<Section title="年曜与十神">
-@@ -1227,7 +1241,7 @@ export default function GuoLaoMoiraPanel(props){
+@@ -1312,17 +1326,17 @@ export default function GuoLaoMoiraPanel(props){
  			</Section>
  
  			</>) },
 -				{ key: 'palace', label: '宫限', children: (<>
 +				{ key: 'palace', label: '宫限', children: ()=>(<>
  				<Section title="十二宫位">
- 				<div className="horosa-guolao-moira-house-list">
- 					{houses.map((item)=>(
-@@ -1241,11 +1255,11 @@ export default function GuoLaoMoiraPanel(props){
+-				<PalaceTable houses={houses} natalRows={natalPlanetRows} transitRows={transitPlanetRows} />
++				<PalaceTable houses={houses} natalRows={getNatalPlanetRows()} transitRows={getTransitPlanetRows()} />
  			</Section>
  
  				<Section title="星宿落入与同经">
@@ -155,9 +155,9 @@
 -				{ key: 'gods', label: '神煞', children: (<>
 +				{ key: 'gods', label: '神煞', children: ()=>(<>
  				<Section title="神煞全表">
- 				<div className="horosa-guolao-moira-gods">
- 					{godHits.map((item)=>(
-@@ -1281,7 +1295,7 @@ export default function GuoLaoMoiraPanel(props){
+ 					<GodList rows={godHits} />
+ 					{godHits.length === 0 ? <div className="horosa-guolao-moira-empty">这张盘没有查到神煞。</div> : null}
+@@ -1335,7 +1349,7 @@ export default function GuoLaoMoiraPanel(props){
  				) : null}
  
  				</>) },
@@ -166,7 +166,7 @@
  				<Section title="政余格局">
  				{styleWarning ? <div className="horosa-guolao-moira-warning">{styleWarning}</div> : null}
  				{patterns.length ? (
-@@ -1300,7 +1314,21 @@ export default function GuoLaoMoiraPanel(props){
+@@ -1344,7 +1358,21 @@ export default function GuoLaoMoiraPanel(props){
  			</Section>
  				) },
  				...extraTabs,

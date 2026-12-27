@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/auxchart/AstroDraconicLab.js
 +++ b/astrostudyui/src/components/auxchart/AstroDraconicLab.js
-@@ -9,6 +9,7 @@ import AstroChart from '../astro/AstroChart';
- import * as Constants from '../../utils/constants';
- import { unwrapResult, astroSymbol, fmtDegree, fmtNum, chartParams, chartRequestKey, cardStyle, SmallTable, parkLoadFailure, clearLoadFailure, loadParked, requestDerived } from '../astro/AstroExtraCommon';
+@@ -13,6 +13,7 @@ import AuxLabShell, { LabWheel } from './AuxLabShell';
+ import { registerLab } from './labStepPrefetch';
+ import { LabTable, conjunctionRows, lonCell, orbCell, pointCell, rowLon } from './auxTableCells';
  import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
 +import { markPanelReady } from '../../utils/perfMark';
  import { definePageSettings } from '../../utils/pageSettingsStore';
  
  // 宫位口径两家 / 标签 / [龙盘] 专属段:页面与 AI 无头复算同一份(utils/derivedAstroLabs)
-@@ -66,7 +67,9 @@ class AstroDraconicLab extends Component {
+@@ -78,7 +79,9 @@ class AstroDraconicLab extends Component {
  			if(!this._mounted || seq !== this._loadSeq) return;
  			clearLoadFailure(this);
  			const res = unwrapResult(data) || {};
@@ -17,5 +17,5 @@
 +				markPanelReady('auxchart');
 +			});
  			// 出盘即存:整张龙盘 + [龙盘] 专属段(龙首归零基准/位置/同频)。
- 			saveDerivedAstroSnapshot('draconic', res.chart, this.props.fields, ()=>draconicSnapshotLines(res, houseMode, this.props.value), { derivedParams: { draconicHouses: houseMode } });
+ 			saveDerivedAstroSnapshot('draconic', res.chart, fields, ()=>draconicSnapshotLines(res, houseMode, value), { derivedParams: { draconicHouses: houseMode } });
  		}catch(e){

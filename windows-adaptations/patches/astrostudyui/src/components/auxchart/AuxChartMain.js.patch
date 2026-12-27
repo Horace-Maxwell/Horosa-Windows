@@ -1,42 +1,40 @@
 --- a/astrostudyui/src/components/auxchart/AuxChartMain.js
 +++ b/astrostudyui/src/components/auxchart/AuxChartMain.js
-@@ -1,4 +1,8 @@
+@@ -1,4 +1,6 @@
  import { Component } from 'react';
 +import { warmGermanyMidpoint } from '../germany/AstroMidpoint';
-+import { stepPrefetchEnabled } from '../../utils/perfFlags';
-+import { registerStepPrefetcher } from '../../utils/stepPrefetch';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
  import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
  import { XQTabs as Tabs } from '../xq-ui';
  import QuickDockBar from '../common/QuickDockBar';
-@@ -104,6 +108,26 @@ class AuxChartMain extends Component{
+@@ -13,7 +15,7 @@ import AstroDraconicLab from './AstroDraconicLab';
+ import AstroTransformLab from './AstroTransformLab';
+ import AstroZodiacLab from './AstroZodiacLab';
+ import AstroRelocationLab from './AstroRelocationLab';
+-import { registerAuxStepPrefetch } from './labStepPrefetch';
++import { registerAuxStepPrefetch, registerLab } from './labStepPrefetch';
+ import HoraryMain from '../horary/HoraryMain';
+ import ElectionMain from '../election/ElectionMain';
+ import MundaneMain from '../mundane/MundaneMain';
+@@ -106,10 +108,16 @@ class AuxChartMain extends Component{
  			this.props.hook.fun = (fields, chartObj)=>{
  				this.callCurrentHook(fields, chartObj);
  			};
-+			this.props.hook.prewarmRequests = (flds)=>{
-+				if(this.findTab() !== 'germanytech'){
-+					return;
-+				}
-+				try{
-+					warmGermanyMidpoint(flds || this.props.fields);
-+				}catch(e){ }
++			this.props.hook.prewarmRequests = (fields)=>{
++				if(this.findTab() === 'germanytech'){ warmGermanyMidpoint(fields, { silent: true, retry: { retries: 0 } }); }
 +			};
-+			if(stepPrefetchEnabled()){
-+				registerStepPrefetcher('auxchart', (steppedFields)=>{
-+					if(this.findTab() !== 'germanytech' || !steppedFields){
-+						return [];
-+					}
-+					return [{
-+						name: 'germany:midpoint',
-+						path: '/germany/midpoint',
-+						run: ()=> warmGermanyMidpoint(steppedFields),
-+					}];
-+				});
-+			}
  		}
  	}
  
-@@ -181,6 +205,7 @@ class AuxChartMain extends Component{
+-	componentDidMount(){ this._offStepPrefetch = registerAuxStepPrefetch(this.findTab); }
++	componentDidMount(){
++		this._offStepPrefetch = registerAuxStepPrefetch(this.findTab);
++		registerLab('germanytech', { path: '/germany/midpoint', ask: warmGermanyMidpoint });
++	}
+ 
+ 	componentWillUnmount(){ if(this._offStepPrefetch){ this._offStepPrefetch(); } }
+ 
+@@ -175,6 +183,7 @@ class AuxChartMain extends Component{
  						style={{ height: '100%' }}
  					>
  						<TabPane tab="量化盘" key="germanytech">
@@ -44,7 +42,7 @@
  							<AstroGermany
  								onChange={this.props.onChange}
  								fields={this.props.fields}
-@@ -195,9 +220,11 @@ class AuxChartMain extends Component{
+@@ -189,9 +198,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.germanytech}
  								dispatch={this.props.dispatch}
  							/>
@@ -56,7 +54,7 @@
  							<HellenAstroMain
  								planetListStyle={this.props.planetListStyle}   /* 行星列表密度透传 */
  								voidClassical={this.props.voidClassical}   /* 宿主链补传:此前断在辅盘,空亡古典义 / 仅本垣擢升互容 两档在派生盘页恒按关(会话态键,无 localStorage 兜底) */
-@@ -218,9 +245,11 @@ class AuxChartMain extends Component{
+@@ -212,9 +223,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.hellenastro}
  								dispatch={this.props.dispatch}
  							/>
@@ -68,7 +66,7 @@
  							<Dwadasamsa12Main
  								planetListStyle={this.props.planetListStyle}   /* 行星列表密度透传 */
  								voidClassical={this.props.voidClassical}   /* 宿主链补传:此前断在辅盘,空亡古典义 / 仅本垣擢升互容 两档在派生盘页恒按关(会话态键,无 localStorage 兜底) */
-@@ -240,9 +269,11 @@ class AuxChartMain extends Component{
+@@ -234,9 +247,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.dwadasamsa}
  								dispatch={this.props.dispatch}
  							/>
@@ -80,7 +78,7 @@
  							<LocAstroMain
  								value={this.props.chart}
  								onChange={this.props.onChange}
-@@ -255,9 +286,11 @@ class AuxChartMain extends Component{
+@@ -249,9 +264,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.locastro}
  								dispatch={this.props.dispatch}
  							/>
@@ -91,8 +89,8 @@
 +							<FreezeSubTab active={tab === 'relocation'}>{()=>(
  							<AstroRelocationLab
  								value={this.props.chart}
- 								fields={this.props.fields}
-@@ -273,9 +306,11 @@ class AuxChartMain extends Component{
+ 								onChange={this.props.onChange}
+@@ -268,9 +285,11 @@ class AuxChartMain extends Component{
  								showAstroMeaning={this.props.showAstroMeaning}
  								dispatch={this.props.dispatch}
  							/>
@@ -104,7 +102,7 @@
  							<AstroHarmonicLab
  								value={this.props.chart}
  								fields={this.props.fields}   /* 派生快照 meta 源:缺 fields → 挂载健康核对恒 unknown(换本命也不告警) */
-@@ -287,9 +322,11 @@ class AuxChartMain extends Component{
+@@ -283,9 +302,11 @@ class AuxChartMain extends Component{
  								lotsDisplay={this.props.lotsDisplay}
  								showAstroMeaning={this.props.showAstroMeaning}
  							/>
@@ -116,7 +114,7 @@
  							<AstroDraconicLab
  								value={this.props.chart}
  								fields={this.props.fields}   /* 同上:派生快照 meta 源 */
-@@ -301,9 +338,11 @@ class AuxChartMain extends Component{
+@@ -298,9 +319,11 @@ class AuxChartMain extends Component{
  								lotsDisplay={this.props.lotsDisplay}
  								showAstroMeaning={this.props.showAstroMeaning}
  							/>
@@ -128,7 +126,7 @@
  							<OtherBuMain
  								wheelArt={this.props.wheelArt}
  								height={childHeight}
-@@ -316,9 +355,11 @@ class AuxChartMain extends Component{
+@@ -313,9 +336,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.otherbu}
  								dispatch={this.props.dispatch}
  							/>
@@ -140,7 +138,7 @@
  							<HoraryMain
  								wheelArt={this.props.wheelArt}   /* 盘面美术 / 外环样式随「设置→星盘设置」全局变更(壳内订阅同步) */
  								chartStyle={this.props.chartStyle}
-@@ -332,9 +373,11 @@ class AuxChartMain extends Component{
+@@ -329,9 +354,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.horary}
  								dispatch={this.props.dispatch}
  							/>
@@ -152,7 +150,7 @@
  							<ElectionMain
  								wheelArt={this.props.wheelArt}   /* 盘面美术 / 外环样式随「设置→星盘设置」全局变更(壳内订阅同步) */
  								chartStyle={this.props.chartStyle}
-@@ -348,9 +391,11 @@ class AuxChartMain extends Component{
+@@ -345,9 +372,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.election}
  								dispatch={this.props.dispatch}
  							/>
@@ -164,7 +162,7 @@
  							<MundaneMain
  								wheelArt={this.props.wheelArt}   /* 盘面美术 / 外环样式随「设置→星盘设置」全局变更(壳内订阅同步) */
  								chartStyle={this.props.chartStyle}
-@@ -364,9 +409,11 @@ class AuxChartMain extends Component{
+@@ -361,9 +390,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.mundane}
  								dispatch={this.props.dispatch}
  							/>
@@ -174,9 +172,9 @@
  						<TabPane tab="巴比伦" key="babylon">
 +							<FreezeSubTab active={tab === 'babylon'}>{()=>(
  							<BabylonMain
+ 								onChange={this.props.onChange}
  								fields={this.props.fields}
- 								fieldsAry={this.props.fieldsAry}
-@@ -379,9 +426,11 @@ class AuxChartMain extends Component{
+@@ -377,9 +408,11 @@ class AuxChartMain extends Component{
  								hook={this.state.hook.babylon}
  								dispatch={this.props.dispatch}
  							/>
@@ -188,7 +186,7 @@
  							<AstroTransformLab
  								value={this.props.chart}
  								fields={this.props.fields}   /* 同上:派生快照 meta 源 */
-@@ -393,9 +442,11 @@ class AuxChartMain extends Component{
+@@ -392,9 +425,11 @@ class AuxChartMain extends Component{
  								lotsDisplay={this.props.lotsDisplay}
  								showAstroMeaning={this.props.showAstroMeaning}
  							/>
@@ -200,7 +198,7 @@
  							<AstroZodiacLab
  								value={this.props.chart}
  								fields={this.props.fields}   /* 同上:派生快照 meta 源 */
-@@ -407,6 +458,7 @@ class AuxChartMain extends Component{
+@@ -407,6 +442,7 @@ class AuxChartMain extends Component{
  								lotsDisplay={this.props.lotsDisplay}
  								showAstroMeaning={this.props.showAstroMeaning}
  							/>

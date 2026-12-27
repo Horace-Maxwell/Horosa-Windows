@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/astro/AstroProfection.js
 +++ b/astrostudyui/src/components/astro/AstroProfection.js
-@@ -25,6 +25,7 @@ import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
- import { natalClassicalParams, transitOrbDefault, followTransitOrb } from './AstroExtraCommon';
+@@ -25,6 +25,7 @@ import { SmallTable, natalClassicalParams, transitOrbDefault, followTransitOrb }
+ import styles from '../../css/styles.less';
  import { pruneStaleClassicalParams } from '../../utils/classicalChartGlobals';
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
 +import { markPanelReady } from '../../utils/perfMark';
+ import { createOwnAxisPrefetch } from '../../utils/ownAxisStepPrefetch';
  
  // ===== G9 月/日小限 + 多起点(纯前端派生) =====
- // 派生算法 + 选项/中文表已抽到 utils/profectionSummary.js 单源
-@@ -36,7 +37,8 @@ class AstroProfection extends Component{
+@@ -54,7 +55,8 @@ class AstroProfection extends Component{
  		super(props);
  		this.unmounted = false;
  
@@ -18,7 +18,7 @@
  		if(qryparam.birth){
  			let parts = qryparam.birth.split(' ');
  			qryparam.date = parts[0];
-@@ -130,7 +132,8 @@ class AstroProfection extends Component{
+@@ -155,7 +157,8 @@ class AstroProfection extends Component{
  	}
  
  	genNatalParams(chartObj){
@@ -28,11 +28,11 @@
  		if(qryparam.birth){
  			let parts = qryparam.birth.split(' ');
  			qryparam.date = parts[0];
-@@ -209,6 +212,7 @@ class AstroProfection extends Component{
+@@ -234,6 +237,7 @@ class AstroProfection extends Component{
  		};
  
  		this.setState(st, ()=>{
 +			markPanelReady('direction');
  			const chartValue = chartValueAtRequest;
  			saveModuleAISnapshotLazy('profection', ()=>buildPredictiveSnapshotText(chartValue, this.snapshotParams(st.params), result, 'profection'), this.snapshotMeta());
- 		});
+ 			this.stepAhead.settled();

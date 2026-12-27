@@ -10,7 +10,6 @@ import os
 import sqlite3
 import threading
 import urllib.parse
-from typing import Optional
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 DB_PATH = os.path.join(_DATA_DIR, "dianji.sqlite")

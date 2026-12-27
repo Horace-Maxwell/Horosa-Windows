@@ -5,10 +5,10 @@
  import { silentTechniquePanelsEnabled } from '../../utils/perfFlags';
  import { natalSourceKey, pickKeyedDerived } from '../../utils/derivedChartSource';
 +import { markPanelReady } from '../../utils/perfMark';
+ import { keepRequestScope } from '../../utils/requestPriority';
  
  const Option = Select.Option;
- const birthHeaderLines = (c) => (typeof astroAiSnapshot.buildPredictiveBirthHeaderLines === 'function' ? astroAiSnapshot.buildPredictiveBirthHeaderLines(c) : []);
-@@ -196,7 +197,7 @@ class AstroDistributions extends Component {
+@@ -197,7 +198,7 @@ class AstroDistributions extends Component {
  				return;
  			}
  			clearLoadFailure(this);

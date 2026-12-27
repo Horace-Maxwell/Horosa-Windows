@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/__tests__/inkDimmingGuard.test.js
 +++ b/astrostudyui/src/utils/__tests__/inkDimmingGuard.test.js
-@@ -251,7 +251,7 @@ const FILES = walk(SRC, []);
+@@ -252,7 +252,7 @@ const FILES = walk(SRC, []);
  function allHits(){
  	const out = [];
  	FILES.forEach((f)=>{

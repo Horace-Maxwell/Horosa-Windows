@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/jinkou/main/requests.js
 +++ b/astrostudyui/src/components/jinkou/main/requests.js
-@@ -17,6 +17,8 @@ import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../../util
+@@ -16,6 +16,8 @@ import { defaultAfter23NewDay, defaultLateZiHourUseNextDay } from '../../../util
  import { resolveAfter23NewDay } from '../../../utils/dayBoundaryResolve';
- import { buildBirthFields, extractGanZi, resolveGuaYearGanZi, MaleRunYearList, FemaleRunYearList, calcRunYearLocal, getSolarYearFromField, getAppliedBirth } from './runYear';
+ import { buildBirthFields, extractGanZi, resolveGuaYearGanZi, runYearOfAge, runYearByDates, calcRunYearLocal, getSolarYearFromField, getAppliedBirth, birthAfterCast } from './runYear';
  import { clonePlain, buildCacheKey, pushCache } from './pageState';
 +import { markPanelReady } from '../../../utils/perfMark';
 +import { rememberBirthGanZi } from './pageState';
+ import { minuteKeyOf } from '../../../utils/dateStrSafe';
  
  export const requestMethods = {
- 	genRunYearParams(){
 @@ -127,7 +129,7 @@ export const requestMethods = {
  		}
  		const localHit = getBirthGanzhiLocalCache(key);

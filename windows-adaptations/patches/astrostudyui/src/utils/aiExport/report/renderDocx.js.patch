@@ -1,0 +1,17 @@
+--- a/astrostudyui/src/utils/aiExport/report/renderDocx.js
++++ b/astrostudyui/src/utils/aiExport/report/renderDocx.js
+@@ -13,10 +13,10 @@ const GOLD = 'A97A24';
+ // 五行色与页面亮色主题同一份(Word 的色值不带井号)
+ const EL = Object.keys(WUXING_HEX.light).reduce((m, k)=>{ m[k] = WUXING_HEX.light[k].slice(1).toUpperCase(); return m; }, {});
+ const FONTS = {
+-	hans: { ascii: 'Helvetica Neue', hAnsi: 'Helvetica Neue', cs: 'Helvetica Neue', eastAsia: 'PingFang SC' },
+-	hant: { ascii: 'Helvetica Neue', hAnsi: 'Helvetica Neue', cs: 'Helvetica Neue', eastAsia: 'PingFang TC' },
+-	ja: { ascii: 'Helvetica Neue', hAnsi: 'Helvetica Neue', cs: 'Helvetica Neue', eastAsia: 'Hiragino Sans' },
+-	en: { ascii: 'Helvetica Neue', hAnsi: 'Helvetica Neue', cs: 'Helvetica Neue', eastAsia: 'PingFang SC' },
++	hans: { ascii: 'Arial', hAnsi: 'Arial', cs: 'Arial', eastAsia: 'Microsoft YaHei' },
++	hant: { ascii: 'Arial', hAnsi: 'Arial', cs: 'Arial', eastAsia: 'Microsoft JhengHei' },
++	ja: { ascii: 'Arial', hAnsi: 'Arial', cs: 'Arial', eastAsia: 'Yu Gothic' },
++	en: { ascii: 'Arial', hAnsi: 'Arial', cs: 'Arial', eastAsia: 'Microsoft YaHei' },
+ };
+ const PAGE = { a4: { width: 11906, height: 16838 }, letter: { width: 12240, height: 15840 } };
+ const MARGIN = { top: 760, bottom: 700, left: 700, right: 700, header: 360, footer: 330 };

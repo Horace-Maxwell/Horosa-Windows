@@ -5,10 +5,10 @@
  import sqlite3
  import threading
 +import urllib.parse
- from typing import Optional
  
  _DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
-@@ -22,6 +23,17 @@ _TLS = threading.local()
+ DB_PATH = os.path.join(_DATA_DIR, "dianji.sqlite")
+@@ -21,6 +22,17 @@ _TLS = threading.local()
  _GEN = 0   # reset 一次加一,各线程见代数变了就重开(旧连接随线程局部量换掉而回收,线程退出时也随之回收)
  
  
@@ -26,7 +26,7 @@
  def db_path() -> str:
      """库文件路径(可用环境变量 HOROSA_DIANJI_DB 指到别处,测试与开发用)。"""
      return os.environ.get("HOROSA_DIANJI_DB") or DB_PATH
-@@ -41,7 +53,7 @@ def conn() -> sqlite3.Connection:
+@@ -40,7 +52,7 @@ def conn() -> sqlite3.Connection:
          raise FileNotFoundError(f"dianji data not found: {path}")
      if c is not None:
          c.close()   # 本线程上一条(路径换了 / reset 过):只读连接,关重复的关也不抛

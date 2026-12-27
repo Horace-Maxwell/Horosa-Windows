@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/cntradition/BaZiLegacyView.js
 +++ b/astrostudyui/src/components/cntradition/BaZiLegacyView.js
-@@ -13,6 +13,7 @@ import ZiHeCong from './ZiHeCong';
+@@ -14,6 +14,7 @@ import ZiHeCong from './ZiHeCong';
  import { baziAgeText } from './baziAgeText';
  import { addDisplayYears } from '../../utils/dateStrSafe';
  import ExternalLink from '../common/ExternalLink';
 +import { FreezeSubTab } from '../comp/FreezeInactive';
+ import { WUXING_COLOR_EN } from '../../constants/wuxingColors';
  
  const TabPane = Tabs.TabPane;
- 
-@@ -517,39 +518,70 @@ export class BaZiLegacyMain extends Component{
+@@ -513,39 +514,70 @@ export class BaZiLegacyMain extends Component{
  }
  
  export class BaZiLegacyInfoPanel extends Component{

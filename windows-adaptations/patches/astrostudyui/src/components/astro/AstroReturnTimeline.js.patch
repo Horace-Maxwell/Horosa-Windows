@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/astro/AstroReturnTimeline.js
 +++ b/astrostudyui/src/components/astro/AstroReturnTimeline.js
-@@ -43,6 +43,7 @@ export async function buildReturnTimelineSnapshotText(chartObj, opts){
+@@ -44,6 +44,7 @@ export async function buildReturnTimelineSnapshotText(chartObj, opts){
  	if(tail.length){ lines.push(''); lines.push(...tail); }
  	return lines.join('\n');
  }
@@ -8,7 +8,7 @@
  
  class AstroReturnTimeline extends Component{
  	constructor(props){
-@@ -110,7 +111,7 @@ class AstroReturnTimeline extends Component{
+@@ -111,7 +112,7 @@ class AstroReturnTimeline extends Component{
  			});
  			if(!this._mounted || seq !== this._loadSeq) return;
  			clearLoadFailure(this);

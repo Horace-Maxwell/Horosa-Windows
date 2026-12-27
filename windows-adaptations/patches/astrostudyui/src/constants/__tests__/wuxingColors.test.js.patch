@@ -1,0 +1,11 @@
+--- a/astrostudyui/src/constants/__tests__/wuxingColors.test.js
++++ b/astrostudyui/src/constants/__tests__/wuxingColors.test.js
+@@ -48,7 +48,7 @@ describe('五行色', ()=>{
+ 		const walk = (dir)=>fs.readdirSync(dir, { withFileTypes: true }).forEach((e)=>{
+ 			const p = path.join(dir, e.name);
+ 			if(e.isDirectory()){ if(['__tests__', 'scriptConvert', '.umi', '.umi-production', 'tarot'].indexOf(e.name) < 0){ walk(p); } return; }
+-			if(!/\.(js|less)$/.test(e.name) || p.endsWith('constants/wuxingColors.js')){ return; }
++			if(!/\.(js|less)$/.test(e.name) || p.endsWith(path.join('constants', 'wuxingColors.js'))){ return; }
+ 			const s = fs.readFileSync(p, 'utf8');
+ 			if(/var\(--horosa-bazi-(wood|fire|earth|metal|water),/.test(s)){ bad.push(`${path.relative(SRC, p)} 令牌带兜底色`); }
+ 			// 一段里同时给「金」和「土」(或 metal 与 earth)写死颜色 = 另起的一套

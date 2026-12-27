@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/components/astro/AstroBalbillus.js
 +++ b/astrostudyui/src/components/astro/AstroBalbillus.js
-@@ -12,6 +12,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils
+@@ -13,6 +13,7 @@ import { appendPlanetHouseInfoById, splitPlanetHouseInfoText } from '../../utils
  import { XQSelect as Select, XQSideNote } from '../xq-ui';
  import styles from '../../css/styles.less';
  import { DIRECTION_PAGE_SETTINGS } from '../../utils/directionPageSettings';
@@ -8,7 +8,7 @@
  
  const Option = Select.Option;
  const PLANET_OPTIONS = [
-@@ -55,7 +56,10 @@ class AstroBalbillus extends Component{
+@@ -56,7 +57,10 @@ class AstroBalbillus extends Component{
  	componentDidUpdate(prevProps){
  		if(prevProps.value !== this.props.value || prevProps.showAstroMeaning !== this.props.showAstroMeaning || prevProps.showPlanetHouseInfo !== this.props.showPlanetHouseInfo){
  			this.rebuild();

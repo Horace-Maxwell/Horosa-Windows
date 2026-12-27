@@ -1,0 +1,20 @@
+--- a/astrostudyui/src/components/auxchart/labStepPrefetch.js
++++ b/astrostudyui/src/components/auxchart/labStepPrefetch.js
+@@ -5,14 +5,15 @@ import { pageStepPrefetchEnabled } from '../../utils/perfFlags';
+ import { prefetchPost, whenStill } from '../../utils/ownAxisStepPrefetch';
+ import { unwrapResult } from '../astro/AstroExtraCommon';
+ 
+-const labs = new Map();   // 子页键 → { path, bodyOf(chart) }
++const labs = new Map();   // 子页键 → { path, bodyOf(chart) },或 { path, ask(fields) }:请求体不看主盘
+ 
+ export function registerLab(key, lab){ labs.set(key, lab); return ()=>{ if(labs.get(key) === lab){ labs.delete(key); } }; }
+ 
+ /** 辅盘宿主挂载时调用;findTab() 给当前子页键。返回撤下函数。 */
+ export function registerAuxStepPrefetch(findTab){
+-	const prefetcher = (_fields, _hint, ctx)=>{
++	const prefetcher = (fields, _hint, ctx)=>{
+ 		const lab = pageStepPrefetchEnabled() ? labs.get(findTab()) : null;
++		if(lab && lab.ask){ return [{ name: `aux:${findTab()}`, path: lab.path, run: whenStill(()=>lab.ask(fields)) }]; }
+ 		if(!lab || !ctx || !ctx.loadChart){ return []; }
+ 		return [{
+ 			name: `aux:${findTab()}`,

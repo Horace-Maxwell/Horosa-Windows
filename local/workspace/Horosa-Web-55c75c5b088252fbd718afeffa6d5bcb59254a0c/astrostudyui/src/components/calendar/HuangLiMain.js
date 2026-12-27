@@ -14,8 +14,7 @@ import { buildHuangliSnapshotText } from './huangliSnapshot';
 import { wutuForDate } from './tongshu/wutu';
 import { saveModuleAISnapshot } from '../../utils/moduleAiSnapshot';
 import { techniqueResultCacheEnabled } from '../../utils/perfFlags';
-import { markInteractionStart, markPanelReady } from '../../utils/perfMark';
-import { calendarPanelShouldUpdate } from './NongLiMain';
+import { markPanelReady } from '../../utils/perfMark';
 
 const MODULE = 'calendar-huangli';
 // 干支 → 五行（与八字模块同色：--horosa-bazi-wood/fire/earth/metal/water）。
@@ -44,6 +43,15 @@ function huangliMemGet(map, key, build){
 // 老黄历：中栏复用 NongLi 月历网格（默认不变；本 tab 传 dayExtra 叠加建除色带），
 // 右栏为完整今日通书日课卡（buildHuangliDay 纯前端）。日课与经纬无关，网格仅借后端 /calendar/month 排布。
 class HuangLiMain extends Component {
+	// 渲染守卫:宿主无关 dispatch 不再全树重渲(nextState 引用变照常放行;
+	// 开关 horosa.perf.chartSCU,语义详 chartUpdateGuard.wrapperPropsEqual)。
+	shouldComponentUpdate(nextProps, nextState){
+		if(nextState !== this.state){
+			return true;
+		}
+		return !wrapperPropsEqual(this.props, nextProps);
+	}
+
 	constructor(props) {
 		super(props);
 		this.state = {
@@ -63,6 +71,7 @@ class HuangLiMain extends Component {
 		this.requestMonth = this.requestMonth.bind(this);
 		this.onTimeChanged = this.onTimeChanged.bind(this);
 		this.clickDate = this.clickDate.bind(this);
+		this.stepMonth = this.stepMonth.bind(this);
 		this.dayExtra = this.dayExtra.bind(this);
 		this.selectByYmd = this.selectByYmd.bind(this);
 		this.pickAuspiciousDay = this.pickAuspiciousDay.bind(this);
@@ -148,14 +157,20 @@ class HuangLiMain extends Component {
 	}
 
 	onTimeChanged(dt) {
-		markInteractionStart('calendar');
 		// 左上年 / 月 / 日改了 → 网格跳到该月并选中所选那天(此前只换网格月份,选中日与日课卡仍停在原日:改「日」纯死控件)
 		this._pickYmd = dt.value.format('YYYY-MM-DD');
 		this.setState({ date: dt.value }, ()=>{ this.requestMonth(); });
 	}
 
+	// 翻月:几号不变(月末按目标月的天数收);n = 0 回到今天
+	stepMonth(n) {
+		const cur = this.state.date;
+		const value = n ? cur.clone() : new DateTime();
+		if (n) { value.addCalendar(n, 'm'); } else if (cur.zone) { value.setZone(cur.zone); }
+		this.onTimeChanged({ value });
+	}
+
 	clickDate(date) {
-		markInteractionStart('calendar');
 		this.selectByYmd(this.parseBirth(date.birth));
 	}
 
@@ -247,10 +262,6 @@ class HuangLiMain extends Component {
 		}
 	}
 
-	shouldComponentUpdate(nextProps, nextState) {
-		return calendarPanelShouldUpdate(this.props, nextProps, this.state, nextState);
-	}
-
 	render() {
 		let height = this.props.height ? this.props.height : 760;
 		if (height === '100%') { height = '100%'; } else { height = height - 30; }
@@ -269,6 +280,7 @@ class HuangLiMain extends Component {
 						prevDays={this.state.prevDays}
 						focusDate={this.state.focus}
 						onDateClick={this.clickDate}
+						onStep={this.stepMonth}
 						dayExtra={this.dayExtra}
 					/>
 				</section>

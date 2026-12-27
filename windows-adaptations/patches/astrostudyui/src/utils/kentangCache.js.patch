@@ -1,6 +1,6 @@
 --- a/astrostudyui/src/utils/kentangCache.js
 +++ b/astrostudyui/src/utils/kentangCache.js
-@@ -77,6 +77,14 @@ function payloadCacheable(moduleKey, bodyStr){
+@@ -78,6 +78,14 @@ function payloadCacheable(moduleKey, bodyStr){
  			}
  		}catch(e){ return false; }
  	}

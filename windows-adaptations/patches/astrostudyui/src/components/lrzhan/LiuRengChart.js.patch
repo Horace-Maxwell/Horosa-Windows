@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/lrzhan/LiuRengChart.js
 +++ b/astrostudyui/src/components/lrzhan/LiuRengChart.js
-@@ -7,6 +7,7 @@ import { Modal } from 'antd';
+@@ -6,6 +6,7 @@ import React, { Component } from 'react';
+ import { Modal } from 'antd';
  import {randomStr, setupFloatingTooltip} from '../../utils/helper';
- import * as AstroConst from '../../constants/AstroConst';
  import RengChart from './RengChart';
 +import { wrapperPropsEqual } from '../../utils/chartUpdateGuard';
  import { inZoomChangeFrame } from '../../utils/zoomSyncRemeasure';
+ import { liurengOneDrawEnabled } from '../../utils/perfFlags';
  
- class LiuRengChart extends Component{
-@@ -51,6 +52,13 @@ class LiuRengChart extends Component{
+@@ -58,6 +59,13 @@ class LiuRengChart extends Component{
  		this.setupToolTip = this.setupToolTip.bind(this);
  	}
  

@@ -1,14 +1,14 @@
 --- a/astrostudyui/src/components/lrzhan/main/requests.js
 +++ b/astrostudyui/src/components/lrzhan/main/requests.js
-@@ -15,6 +15,7 @@ import { stepPrefetchEnabled, stepSelectPrefetchEnabled } from '../../../utils/p
+@@ -14,6 +14,7 @@ import { stepPrefetchEnabled, stepSelectPrefetchEnabled } from '../../../utils/p
  import { armStepPrefetch } from '../../../utils/stepPrefetchArm';
- import { buildBirthFields, extractGanZi, resolveGuaYearGanZi, MaleRunYearList, FemaleRunYearList, calcRunYearLocal, getSolarYearFromField } from './birthRunYear';
+ import { buildBirthFields, extractGanZi, resolveGuaYearGanZi, runYearOfAge, runYearByDates, calcRunYearLocal, getSolarYearFromField, birthAfterCast } from './birthRunYear';
  import { getAppliedBirth, clonePlain, buildCacheKey, pushCache } from './panData';
 +import { markPanelReady } from '../../../utils/perfMark';
  
  export const requestMethods = {
  	genRunYearParams(){
-@@ -224,7 +225,8 @@ export const requestMethods = {
+@@ -223,7 +224,8 @@ export const requestMethods = {
  		};
  
  		this.setState(st, ()=>{
@@ -18,7 +18,7 @@
  			this.saveLiuRengAISnapshot(params, result.liureng, this.state.runyear, wx, this.state.guireng);
  		});
  	},
-@@ -278,44 +280,45 @@ export const requestMethods = {
+@@ -260,44 +262,45 @@ export const requestMethods = {
  		let result = fallbackRunYear ? { ...fallbackRunYear } : {};
  		const runyearKey = buildCacheKey(params);
  		try{

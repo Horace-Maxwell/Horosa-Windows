@@ -1,5 +1,6 @@
 """/astroextra/ephemeris 与食相一族:过零细化 / 换座 / 留 / 月相 / 食 / 逐日黄经 / 升没 / 天象 / 偕日 / 食相详情(由 astroextra.py 整段搬出,astrostudy.astroextra 照旧可取这些名字;端点汇总 build_ephemeris 与行运触发留在门面)。"""
 import math
+import os
 import swisseph
 from flatlib import const
 from flatlib.datetime import Datetime
@@ -42,9 +43,12 @@ def calc_ingresses(start_jd, end_jd, zone, planets):
             lon, speed, _ = swe_lon(body, nxt)
             cur_sign = sign_index(lon)
             if cur_sign != prev_sign:
+                # 顺行从所入星座的起点进,逆行从它的末点退进来:求根要对准真正跨过的那条界
+                edge = (cur_sign + 1) * 30.0 if cur_sign == (prev_sign - 1) % 12 else cur_sign * 30.0
+
                 def f(x):
                     l, _, _ = swe_lon(body, x)
-                    return norm180(l - cur_sign * 30.0)
+                    return norm180(l - edge)
                 hit_jd = refine_crossing(f, jd, nxt)
                 hit_lon, hit_speed, _ = swe_lon(body, hit_jd)
                 # 入座符号取「已知的进入星座」cur_sign,而非由 hit_lon 反推:
@@ -75,6 +79,9 @@ def calc_ingresses(start_jd, end_jd, zone, planets):
 _STATION_HALF = 12             # 窗口每侧的点数(共 2 × 12 + 1 = 25 点)
 _STATION_STEP = 1.0 / 48.0     # 点距 30 分钟
 _STATION_WEIGHTS = None
+# 表里的留只报到分钟:区间两端已经取到同一分钟时,再往下二分报出来的还是这一分钟,就此收住。
+# 环境变量设 0 则一直分到底。报出来的时刻相同。
+_STATION_TO_MINUTE = os.environ.get('HOROSA_STATION_TO_MINUTE', '1').lower() not in ('0', 'false', 'no', 'off')
 
 
 def _station_weights():
@@ -118,8 +125,9 @@ def lon_rate(body, jd, ref_lon=None):
     return total / _STATION_STEP
 
 
-def station_moment(body, lo, hi):
-    """[lo, hi] 内黄经变化率过零的时刻(儒略日)与转向;两端同号(这段里没有留)返回 None。"""
+def station_moment(body, lo, hi, to_minute=False):
+    """[lo, hi] 内黄经变化率过零的时刻(儒略日)与转向;两端同号(这段里没有留)返回 None。
+    to_minute:只要取到分钟以后的那个数,区间两端落进同一分钟就收住。"""
     ref = swe_lon(body, 0.5 * (lo + hi))[0]
     f_lo = lon_rate(body, lo, ref)
     f_hi = lon_rate(body, hi, ref)
@@ -128,6 +136,8 @@ def station_moment(body, lo, hi):
     direction = 'Direct' if f_hi > f_lo else 'Retrograde'   # 由逆转顺是顺留,由顺转逆是逆留
     a, b, fa = lo, hi, f_lo
     for _ in range(36):                          # 区间半日到一日半,36 次二分 ≈ 2e-11 日(远小于取到的分钟)
+        if to_minute and round(a * 1440.0) == round(b * 1440.0):
+            break
         mid = 0.5 * (a + b)
         fm = lon_rate(body, mid, ref)
         if (fa <= 0 <= fm) or (fa >= 0 >= fm):
@@ -151,7 +161,7 @@ def calc_stations(start_jd, end_jd, zone, planets):
             _, speed, _ = swe_lon(body, float(nxt))
             # 粗筛仍用星历库的速度量(便宜;只用来圈出是哪一天),精确时刻在放宽半日的区间里由位置求
             if (prev_speed <= 0 <= speed) or (prev_speed >= 0 >= speed):
-                found = station_moment(body, day - 0.5, nxt + 0.5)
+                found = station_moment(body, day - 0.5, nxt + 0.5, to_minute=_STATION_TO_MINUTE)
                 if found is not None:
                     hit_jd = round(found[0] * 1440.0) / 1440.0      # 取到分钟
                     if start_jd <= hit_jd <= end_jd and not any(e['body'] == body and abs(e['jd'] - hit_jd) < 0.5 for e in events):

@@ -10,7 +10,7 @@
 @@ -87,7 +86,7 @@ class RuleSihua extends Component{
  
  		return (
- 			<div>
+ 			<div className="horosa-ziwei-rule-sihua">
 -				<Row key={randomStr(8)}>
 +				<Row key='sihua-header'>
  					<Col span={4} style={{ fontSize: 'var(--horosa-fs-small)' }}>天干</Col>

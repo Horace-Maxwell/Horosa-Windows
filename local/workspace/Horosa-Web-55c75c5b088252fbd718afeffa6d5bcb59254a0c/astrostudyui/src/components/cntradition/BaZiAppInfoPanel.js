@@ -1,9 +1,12 @@
 import { XQSideNote } from '../xq-ui';
+import { jieqiDeltaText } from '../../utils/jieqiDelta';
 import { Component } from 'react';
 import { leapPrefix } from '../../utils/lunarText';
-import { chartSCUEnabled } from '../../utils/perfFlags';
+import { keepElement } from '../../utils/keepElement';
 import { BaZiMsg } from '../../msg/bazimsg';
 import { calcFlowShenSha, filterShenShaByGroups } from '../../utils/baziShenShaLocal';
+import { plainGlossReady, refreshWhenPlainGlossLoads } from '../../utils/plainGlossLazy';
+const baziShenshaPlain = (v)=>{ const m = plainGlossReady(); return m ? m.baziShenshaPlain(v) : ''; };   // 白话表按需加载,到了重画一次
 
 const PILLAR_KEYS = [
 	['year', '年柱'],
@@ -51,16 +54,10 @@ function infoPair(label, value){
 	);
 }
 
-class BaZiInfoStaticSections extends Component{
-	shouldComponentUpdate(nextProps){
-		if(!chartSCUEnabled()){
-			return true;
-		}
-		return nextProps.value !== this.props.value
-			|| nextProps.fields !== this.props.fields
-			|| nextProps.school !== this.props.school
-			|| nextProps.zodiacBoundary !== this.props.zodiacBoundary;
-	}
+class BaZiAppInfoPanel extends Component{
+	// 白话表按需加载:到了重画一次(悬停提示补上)
+	componentDidMount(){ this._detachPlainGloss = refreshWhenPlainGlossLoads(this); }
+	componentWillUnmount(){ if(this._detachPlainGloss){ this._detachPlainGloss(); } }
 
 	renderBasic(bazi, fields){
 		const nongli = bazi.nongli || {};
@@ -83,7 +80,7 @@ class BaZiInfoStaticSections extends Component{
 					{infoPair('生肖', shengXiao)}
 					{infoPair('真太阳时', solarTime)}
 					{infoPair('计算基准', timeAlgNames[timeAlgVal] || '真太阳时')}
-					{infoPair('节气', nongli.jiedelta)}
+					{infoPair('节气', jieqiDeltaText(nongli))}
 					{infoPair('起运', bazi.directInfo)}
 					{infoPair('交运', bazi.directTime)}
 				</div>
@@ -216,7 +213,6 @@ class BaZiInfoStaticSections extends Component{
 								</div>
 							);
 						})}
-						<div className="horosa-bazi-yong-foot">各派取用可异，主用派置顶高亮。鼠标悬停看依据。</div>
 					</div>
 				) : null}
 				{Array.isArray(gy.bianGe) && gy.bianGe.length ? (
@@ -316,6 +312,60 @@ class BaZiInfoStaticSections extends Component{
 		);
 	}
 
+	renderFlowGods(bazi){
+		// 神煞面板显示「当前所选 大运/流年/流月/流日」之神煞（四柱神煞已在细盘呈现，此处不重复）。
+		const four = bazi.fourColumns || {};
+		const sel = this.props.flowSelection || {};
+		const rows = [
+			['大运', sel.luckPillar],
+			['流年', sel.yearPillar],
+			['流月', sel.monthPillar],
+			['流日', sel.dayPillar],
+		];
+		// flowSelection 的 pillar 来自 normalizePillar：{ganzi, stem(字符串), branch(字符串), ...}
+		const pgan = (p) => p ? (typeof p.stem === 'string' ? p.stem : (p.stem && p.stem.cell) || (p.ganzi ? p.ganzi.charAt(0) : '')) : '';
+		const pzhi = (p) => p ? (typeof p.branch === 'string' ? p.branch : (p.branch && p.branch.cell) || (p.ganzi ? p.ganzi.charAt(1) : '')) : '';
+		const any = rows.some(([, p]) => pgan(p) || pzhi(p));
+		return (
+			<section className="horosa-bazi-info-card">
+				<h3>神煞 <em className="horosa-bazi-flow-tag">所选大运/流年/流月/流日</em></h3>
+				<div className="horosa-bazi-info-lines horosa-bazi-flow-lines">
+					{any ? rows.map(([label, p]) => {
+						const gan = pgan(p);
+						const zhi = pzhi(p);
+						if(!gan && !zhi){ return null; }
+						const gods = filterShenShaByGroups(calcFlowShenSha(four, gan, zhi, { tianyiSchool: this.props.tianyiSchool }), this.props.shenshaGroups);
+						return <p key={label}><span className="horosa-bazi-flow-key" data-horosa-i18n="flowkey bazi">{label}<b>{gan}{zhi}</b></span><span className="horosa-bazi-flow-gods">{gods.length
+							? gods.map((g)=><span key={g} title={baziShenshaPlain(g) || undefined}>{g}</span>)   // 逐个神煞一段,鼠标停上去看白话一句
+							: '—'}</span></p>;
+					}) : <p className="horosa-bazi-flow-empty">还没选大运 / 流年 / 流月 / 流日</p>}
+				</div>
+			</section>
+		);
+	}
+
+	renderAux(four){
+		const aux = [
+			['胎元', four.tai],
+			['命宫', four.ming],
+			['身宫', four.shen],
+			['串宫', four.ming12],
+		];
+		return (
+			<section className="horosa-bazi-info-card">
+				<h3>三元宫位</h3>
+				<div className="horosa-bazi-info-mini-grid">
+					{aux.map(([label, item])=>(
+						<div key={label}>
+							<span>{label}</span>
+							<strong>{label === '串宫' ? (item && item.zhi ? item.zhi : '') : getGanzi(item)}</strong>
+						</div>
+					))}
+				</div>
+			</section>
+		);
+	}
+
 	// 断命流派=纳音古法（禄命·纳音派）专属解读：以年柱纳音为纲、纳音五行生克链 + 纳音长生，
 	// 不以日干为我。否则选「纳音古法」与「传统综合」面板零差异（bug）。胎元列入第五柱。
 	renderNaYin(bazi){
@@ -364,119 +414,20 @@ class BaZiInfoStaticSections extends Component{
 	}
 
 	render(){
-		const bazi = this.props.value || {};
-		return (
-			<>
-				{this.renderBasic(bazi, this.props.fields || {})}
-				{this.renderWuxing(bazi)}
-				{this.renderGejuYongShen(bazi)}
-				{this.props.school === 'mangpai' ? this.renderMangPai(bazi) : null}
-				{this.props.school === 'nayin' ? this.renderNaYin(bazi) : null}
-				{this.renderFenYe(bazi)}
-			</>
-		);
-	}
-}
-
-class BaZiFlowGodsSection extends Component{
-	shouldComponentUpdate(nextProps){
-		if(!chartSCUEnabled()){
-			return true;
-		}
-		return nextProps.value !== this.props.value
-			|| nextProps.flowSelection !== this.props.flowSelection
-			|| nextProps.shenshaGroups !== this.props.shenshaGroups
-			|| nextProps.tianyiSchool !== this.props.tianyiSchool;
-	}
-
-	renderFlowGods(bazi){
-		const four = bazi.fourColumns || {};
-		const sel = this.props.flowSelection || {};
-		const rows = [
-			['大运', sel.luckPillar],
-			['流年', sel.yearPillar],
-			['流月', sel.monthPillar],
-			['流日', sel.dayPillar],
-		];
-		const pgan = (p) => p ? (typeof p.stem === 'string' ? p.stem : (p.stem && p.stem.cell) || (p.ganzi ? p.ganzi.charAt(0) : '')) : '';
-		const pzhi = (p) => p ? (typeof p.branch === 'string' ? p.branch : (p.branch && p.branch.cell) || (p.ganzi ? p.ganzi.charAt(1) : '')) : '';
-		const any = rows.some(([, p]) => pgan(p) || pzhi(p));
-		return (
-			<section className="horosa-bazi-info-card">
-				<h3>神煞 <em className="horosa-bazi-flow-tag">所选大运/流年/流月/流日</em></h3>
-				<div className="horosa-bazi-info-lines horosa-bazi-flow-lines">
-					{any ? rows.map(([label, p]) => {
-						const gan = pgan(p);
-						const zhi = pzhi(p);
-						if(!gan && !zhi){ return null; }
-						const gods = filterShenShaByGroups(calcFlowShenSha(four, gan, zhi, { tianyiSchool: this.props.tianyiSchool }), this.props.shenshaGroups);
-						return <p key={label}><span className="horosa-bazi-flow-key">{label}<b>{gan}{zhi}</b></span><span className="horosa-bazi-flow-gods">{gods.length ? gods.join('、') : '—'}</span></p>;
-					}) : <p className="horosa-bazi-flow-empty">在下方大运/流年/流月/流日栏点选，查看其神煞。</p>}
-				</div>
-			</section>
-		);
-	}
-
-	render(){
-		return this.renderFlowGods(this.props.value || {});
-	}
-}
-
-class BaZiInfoAuxSection extends Component{
-	shouldComponentUpdate(nextProps){
-		if(!chartSCUEnabled()){
-			return true;
-		}
-		return nextProps.value !== this.props.value;
-	}
-
-	renderAux(four){
-		const aux = [
-			['胎元', four.tai],
-			['命宫', four.ming],
-			['身宫', four.shen],
-			['串宫', four.ming12],
-		];
-		return (
-			<section className="horosa-bazi-info-card">
-				<h3>三元宫位</h3>
-				<div className="horosa-bazi-info-mini-grid">
-					{aux.map(([label, item])=>(
-						<div key={label}>
-							<span>{label}</span>
-							<strong>{label === '串宫' ? (item && item.zhi ? item.zhi : '') : getGanzi(item)}</strong>
-						</div>
-					))}
-				</div>
-			</section>
-		);
-	}
-
-	render(){
-		const bazi = this.props.value || {};
-		return this.renderAux(bazi.fourColumns || {});
-	}
-}
-
-class BaZiAppInfoPanel extends Component{
-	render(){
+		const { value, fields, school, zodiacBoundary, showShenSha, flowSelection, shenshaGroups, tianyiSchool } = this.props;
+		const bazi = value || {};
 		return (
 			<div className="horosa-bazi-app-info-panel">
-				<BaZiInfoStaticSections
-					value={this.props.value}
-					fields={this.props.fields}
-					school={this.props.school}
-					zodiacBoundary={this.props.zodiacBoundary}
-				/>
-				{this.props.showShenSha === false ? null : (
-					<BaZiFlowGodsSection
-						value={this.props.value}
-						flowSelection={this.props.flowSelection}
-						shenshaGroups={this.props.shenshaGroups}
-						tianyiSchool={this.props.tianyiSchool}
-					/>
-				)}
-				<BaZiInfoAuxSection value={this.props.value} />
+				{keepElement(this, '_chartCards', [value, fields, school, zodiacBoundary, plainGlossReady()], ()=>(<>
+					{this.renderBasic(bazi, fields || {})}
+					{this.renderWuxing(bazi)}
+					{this.renderGejuYongShen(bazi)}
+					{school === 'mangpai' ? this.renderMangPai(bazi) : null}
+					{school === 'nayin' ? this.renderNaYin(bazi) : null}
+					{this.renderFenYe(bazi)}
+				</>))}
+				{showShenSha === false ? null : keepElement(this, '_flowGods', [value, flowSelection, shenshaGroups, tianyiSchool, plainGlossReady()], ()=>this.renderFlowGods(bazi))}
+				{keepElement(this, '_auxPillars', [value], ()=>this.renderAux(bazi.fourColumns || {}))}
 			</div>
 		);
 	}

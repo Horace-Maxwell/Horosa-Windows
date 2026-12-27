@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { jieqiDeltaText } from '../../utils/jieqiDelta';
 import { leapPrefix } from '../../utils/lunarText';
 import { XQTabs as Tabs } from '../xq-ui';
 import { BaZiMsg } from '../../msg/bazimsg';
@@ -14,6 +15,7 @@ import { baziAgeText } from './baziAgeText';
 import { addDisplayYears } from '../../utils/dateStrSafe';
 import ExternalLink from '../common/ExternalLink';
 import { FreezeSubTab } from '../comp/FreezeInactive';
+import { WUXING_COLOR_EN } from '../../constants/wuxingColors';
 
 const TabPane = Tabs.TabPane;
 
@@ -31,13 +33,7 @@ const AUX_KEYS = [
 	['ming12', '串宫'],   // 自命宫起排的十二串宫,不再与上一张「命宫」卡同名
 ];
 
-const STEM_COLOR = {
-	Wood: 'var(--horosa-bazi-wood)',
-	Fire: 'var(--horosa-bazi-fire)',
-	Earth: 'var(--horosa-bazi-earth)',
-	Metal: 'var(--horosa-bazi-metal)',
-	Water: 'var(--horosa-bazi-water)',
-};
+const STEM_COLOR = WUXING_COLOR_EN;
 
 function safeArray(value){
 	return Array.isArray(value) ? value : [];
@@ -150,7 +146,7 @@ class LegacyPillar extends Component{
 	render(){
 		const item = this.props.value || {};
 		const title = this.props.title || '';
-		const gods = collectGods(item).slice(0, 4);
+		const gods = collectGods(item);
 		const topMeta = getGong12Text(this.props.gong12) || [item.naying, item.nayingPhase].filter(Boolean).join('·');
 		const stem = stemCell(item);
 		const branch = branchCell(item);
@@ -247,7 +243,7 @@ function getExtraLine(bazi){
 		return '';
 	}
 	const nongli = bazi.nongli || {};
-	const detail = [nongli.jiedelta, nongli.chef].filter(Boolean).join('，');
+	const detail = [jieqiDeltaText(nongli), nongli.chef].filter(Boolean).join('，');
 	const tiaohou = Array.isArray(bazi.tiaohou) && bazi.tiaohou.length ? `调候：${bazi.tiaohou.join('，')}` : '';
 	return [detail, tiaohou].filter(Boolean).join('； ');
 }
@@ -302,7 +298,7 @@ class LegacyLuckDetail extends Component{
 					<div>
 						<strong>{getGanzi(main)}-{main.ganziPhase || ''}</strong>
 						<span>{relationText(main.stem)}</span>
-						<span>支：{[main.branch && main.branch.relative, ...collectGods(main).slice(0, 3)].filter(Boolean).join('，')}</span>
+						<span>支：{[main.branch && main.branch.relative, ...collectGods(main)].filter(Boolean).join('，')}</span>
 						<span>开始时间：{current.startYear || ''}</span>
 					</div>
 					<div>
@@ -315,13 +311,13 @@ class LegacyLuckDetail extends Component{
 						<div key={`${current.startYear}-${idx}`}>
 							<span>{getGanzi(sub)}</span>
 							<span>{sub.naying || ''}</span>
-							<span>{Number(current.startYear || 0) + idx || ''}</span>
+							<span>{addDisplayYears(Number(current.startYear || 0), idx) || ''}</span>
 							<span>{current.age !== undefined ? `${current.age + idx}岁` : ''}</span>
 						</div>
 					))}
 				</div>
 				<div className="horosa-bazi-legacy-side-list">
-					{dirs.slice(0, 8).map((item, idx)=>(
+					{dirs.map((item, idx)=>(
 						<div className={idx === 0 ? 'is-active' : ''} key={`${item.startYear}-${idx}`}>{directionAgeText(item)}</div>
 					))}
 				</div>
@@ -465,10 +461,10 @@ export class BaZiLegacyMain extends Component{
 					<div>
 						<strong>{gender}</strong>
 						<span>{name}</span>
-						<span>农历:{getNongliText(bazi)}</span>
-						<span>钟表时间:{clockTime}</span>
-						<span>真太阳时:{solarTime}</span>
-						<span>计算基准:{timeAlgNames[timeAlgVal] || '真太阳时'}</span>
+						<span>农历：{getNongliText(bazi)}</span>
+						<span>钟表时间：{clockTime}</span>
+						<span>真太阳时：{solarTime}</span>
+						<span>计算基准：{timeAlgNames[timeAlgVal] || '真太阳时'}</span>
 						<p>{getExtraLine(bazi)}</p>
 					</div>
 					{/* 原「打印命盘」按钮自始至终没有处理器:点了什么都不发生,

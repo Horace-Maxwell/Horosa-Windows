@@ -4,10 +4,10 @@
  import { Component } from 'react';
  import { Row, Col, Popover, } from 'antd';
 -import {randomStr,} from '../../utils/helper';
- import * as ZWConst from '../../constants/ZWConst';
  import STAR_MEANING from '../ziwei/data/tables/ziweiStarMeaning.json';   // WP-7 星曜含义结构化
  
-@@ -45,7 +44,7 @@ class RuleStars extends Component{
+ class RuleStars extends Component{
+@@ -44,7 +43,7 @@ class RuleStars extends Component{
  		const lab = { opacity: 0.6, marginRight: 3 };
  		if(m){
  			return (
@@ -16,7 +16,7 @@
  					<div>
  						<span style={lab}>五行</span>{m.wuxing}　<span style={lab}>斗分</span>{m.dou}
  					</div>
-@@ -56,7 +55,7 @@ class RuleStars extends Component{
+@@ -55,7 +54,7 @@ class RuleStars extends Component{
  				</div>
  			);
  		}
@@ -25,7 +25,7 @@
  		return null;
  	}
  
-@@ -89,9 +88,9 @@ class RuleStars extends Component{
+@@ -88,9 +87,9 @@ class RuleStars extends Component{
  			lis.push(li);
  		}
  		let rulesDom = (

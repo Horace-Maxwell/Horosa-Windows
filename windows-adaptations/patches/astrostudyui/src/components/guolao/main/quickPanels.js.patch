@@ -1,22 +1,6 @@
 --- a/astrostudyui/src/components/guolao/main/quickPanels.js
 +++ b/astrostudyui/src/components/guolao/main/quickPanels.js
-@@ -13,6 +13,15 @@ import { buildGuolaoAspectRows } from './aspectsNodeMode';
- import { paramsWithMoiraTransit } from './params';
- import { stemBranchForYear, yearFromParams, baziStemBranch, baziText, lunarText, buildQuickPlanetRows, buildGodRowsFromChart, normalizeGodRows } from './snapshot';
- 
-+export const GuoLaoChartSkeleton = ()=>(
-+	<div className="horosa-guolao-chart-skeleton" aria-busy="true">
-+		<div className="horosa-guolao-chart-skeleton-ring" />
-+		<div className="horosa-guolao-chart-skeleton-ring is-mid" />
-+		<div className="horosa-guolao-chart-skeleton-ring is-core" />
-+		<div className="horosa-guolao-chart-skeleton-hint">排盘中…</div>
-+	</div>
-+);
-+
- export const quickPanelMethods = {
- 	renderMoiraSection(title, children, extraClass = ''){
- 		return (
-@@ -486,9 +495,24 @@ export const quickPanelMethods = {
+@@ -488,9 +488,24 @@ export const quickPanelMethods = {
  	// 化曜/虚实/命曜/流曜/相位 五类信息面板原本没有——注入为右栏常驻 tab(信息不得仅在
  	// 快捷弹层可见);格局/神煞面板已有同源信息,不重复注入(格局弹窗仍留盘面徽标入口)。
  	buildMoiraExtraTabs(){
@@ -42,7 +26,7 @@
  				<GuoLaoElectionTable
  					electionData={this.state.electionData}
  					transitChartObj={this.shownMoiraTransitChartObj()}
-@@ -497,20 +521,23 @@ export const quickPanelMethods = {
+@@ -499,20 +514,23 @@ export const quickPanelMethods = {
  					declination={this.resolveElectionDeclination()}
  				/>
  			) },
@@ -70,21 +54,7 @@
  	},
  
  	renderMoiraQuickModal(){
-@@ -556,19 +583,26 @@ export const quickPanelMethods = {
- 	},
- 
- 	renderGuolaoChartSkeleton(){
--		return (
--			<div className="horosa-guolao-chart-skeleton" aria-busy="true">
--				<div className="horosa-guolao-chart-skeleton-ring" />
--				<div className="horosa-guolao-chart-skeleton-ring is-mid" />
--				<div className="horosa-guolao-chart-skeleton-ring is-core" />
--				<div className="horosa-guolao-chart-skeleton-hint">排盘中…</div>
--			</div>
--		);
-+		return <GuoLaoChartSkeleton />;
- 	},
- 
+@@ -571,6 +589,20 @@ export const quickPanelMethods = {
  	// 神煞筛选清单=数据驱动:从当前盘 godHits/transitGodHits 现场收集全字集(后端 rule 引擎
  	// 实际会画的字远多于固定序表——固定序只作排序前缀,新字追加,保证「选择全面+全联动」)。
  	collectGodNamePools(){
