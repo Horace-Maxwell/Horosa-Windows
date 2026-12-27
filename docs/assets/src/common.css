@@ -1,4 +1,4 @@
-/* 星阙 Horosa 图片资产的共用配色(金 / 黑,与 horosa-skill 同一套)。render.sh 渲染明暗两版。 */
+/* 星阙 Horosa 图片资产的共用配色(金 / 黑,与 horosa-skill 同一套)。由 render.py 渲染。 */
 :root {
   --ink: #15130f; --ink-2: #5a5346; --ink-3: #8a8270;
   --gold: #9a7536; --gold-soft: #f3ead8;
@@ -7,6 +7,8 @@
   --serif: "Songti SC", STSong, serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
+html[lang="zh-Hant"] { --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; --serif: "Songti TC", "Noto Serif TC", "Noto Serif SC", serif; --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Microsoft JhengHei", monospace; }
+html[lang="ja"] { --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", sans-serif; --serif: "Hiragino Mincho ProN", "Noto Serif JP", "Yu Mincho", serif; --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Yu Gothic", monospace; }
 html[data-theme="dark"] {
   --ink: #f4eee2; --ink-2: #cfc5b3; --ink-3: #9a917f;
   --gold: #e8c486; --gold-soft: #2a2419;

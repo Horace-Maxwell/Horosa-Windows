@@ -1,57 +1,39 @@
 <!doctype html>
-<!-- README 横幅(1280×330,2 倍渲染;标语用 README 原有的那句)。地址后缀:#theme=light|dark&lang=zh|en&platform=win|mac。改完跑 render.sh。
-     「26 门技法 · 60+ 流派」与 README 全功能清单同一数字;数字一变,改这里并重渲。卡片里是虚构盘例的真实截图。 -->
-<meta charset="utf-8"><link rel="stylesheet" href="common.css">
+<!-- README banner, 1280×300 drawn at 2×, transparent. Address: #theme=light|dark&lang=zh|hant|ja. Render with render.py. -->
+<meta charset="utf-8">
 <style>
-  body { width: 1280px; height: 330px; display: flex; align-items: center; padding: 0 44px 0 52px; gap: 40px; }
-  .brand { flex: 1; min-width: 0; }
-  .logo { display: flex; align-items: center; gap: 24px; }
-  .logo img { width: 96px; height: 96px; border-radius: 22px; flex: none; }
-  h1 { font-size: 76px; font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
-  h1 .zh { font-family: var(--serif); font-weight: 700; letter-spacing: 0.02em; color: var(--gold); }
-  .tag { margin-top: 26px; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
-  .sub { margin-top: 10px; font-size: 19px; line-height: 1.45; color: var(--ink-2); max-width: 720px; }
-  .chips { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
-  .chip { font: 600 14px var(--mono); padding: 6px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip-bg); color: var(--ink-2); white-space: nowrap; }
-  .chip b { color: var(--gold); }
-  .card { width: 262px; flex: none; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 12px 12px 8px;
-          box-shadow: 0 18px 40px -24px rgba(0,0,0,.45); }
-  .card img { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; }
-  .cap { margin-top: 8px; display: flex; justify-content: space-between; font: 600 12px var(--mono); color: var(--ink-3); }
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 1280px; height: 300px; position: relative; overflow: hidden; background: transparent; color: #16181d; white-space: nowrap;
+         font-family: "Segoe UI Variable Display", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", sans-serif; }
+  :lang(zh-Hant) { font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft JhengHei UI", sans-serif; }
+  :lang(ja) { font-family: "Segoe UI Variable Display", "Segoe UI", "Noto Sans JP", sans-serif; }
+  [data-theme=dark] body { color: #f2f4f8; }
+  .icon { position: absolute; left: 14px; top: 48px; width: 92px; height: 92px; border-radius: 20px; }
+  h1 { position: absolute; left: 138px; top: 41px; font-size: 92px; line-height: 104px; font-weight: 700; letter-spacing: -.035em; }
+  h1 span { margin-left: 26px; font-size: 78px; letter-spacing: 0; }
+  p { position: absolute; left: 9px; }
+  .en { top: 180px; font-size: 29.5px; line-height: 44px; font-weight: 600; letter-spacing: -.02em; }
+  .own { top: 228px; font-size: 25px; line-height: 38px; color: #57606f; }
+  [data-theme=dark] .own { color: #a4adbd; }
+  .own:lang(ja) { font-size: 19.5px; }
+  .wheels { position: absolute; right: 0; top: 0; width: 565px; height: 300px; }
 </style>
-<div class="brand">
-  <div class="logo"><img src="horosa-icon-256.png" alt=""><h1 id="name"></h1></div>
-  <div class="tag" id="tag"></div>
-  <div class="sub" id="sub"></div>
-  <div class="chips" id="chips"></div>
-</div>
-<div class="card"><img src="shot-wheel.png" alt=""><div class="cap"><span id="cap1"></span><span id="cap2"></span></div></div>
+<img class="icon" src="horosa-icon-256.png" alt="">
+<h1>Horosa<span id="name"></span></h1>
+<p class="en">Western and Chinese divination, in one Windows app</p>
+<p class="own" id="own"></p>
+<img class="wheels" id="wheels" alt="">
 <script>
   const q = new URLSearchParams(location.hash.slice(1));
   const theme = q.get('theme') === 'dark' ? 'dark' : 'light';
-  const lang = q.get('lang') === 'en' ? 'en' : 'zh';
-  const mac = q.get('platform') === 'mac';
+  const [language, name, own] = {
+    zh: ['zh-Hans', '星阙', '占星、八字、紫微、奇门、六壬，都在一个 Windows 软件里'],
+    hant: ['zh-Hant', '星闕', '占星、八字、紫微、奇門、六壬，都在一個 Windows 軟體裡'],
+    ja: ['ja', '星闕', '西洋占星術・四柱推命・紫微斗数・奇門遁甲を、ひとつの Windows アプリに'],
+  }[q.get('lang') || 'zh'];
   document.documentElement.dataset.theme = theme;
-  const T = {
-    zh: {
-      name: '<span class="zh">星阙</span> Horosa',
-      tag: `把所有玄学放进一个原生 ${mac ? 'Mac' : 'Windows'} 软件里`,
-      sub: '命 · 卜 · 工具三区 · 26 门主技法 · 60+ 子技法流派 · 离线排盘与 AI 解读',
-      chips: [mac ? 'macOS 12+ · Apple Silicon' : 'Windows 10 / 11 · x64', '<b>26</b> 门技法 · <b>60+</b> 流派', 'AI · MCP', 'AGPL-3.0'],
-      cap: ['占星 · 本命盘', '虚构盘例'],
-    },
-    en: {
-      name: 'Horosa <span class="zh">星阙</span>',
-      tag: `Every kind of metaphysics, in one native ${mac ? 'Mac' : 'Windows'} app`,
-      sub: 'Astrology, Bazi, Zi Wei, Qimen, Liu Ren and more: 26 core techniques, 60+ schools, offline, with AI analysis.',
-      chips: [mac ? 'macOS 12+ · Apple Silicon' : 'Windows 10 / 11 · x64', '<b>26</b> techniques · <b>60+</b> schools', 'AI · MCP', 'AGPL-3.0'],
-      cap: ['Natal chart', 'fictional example'],
-    },
-  }[lang];
-  document.getElementById('name').innerHTML = T.name;
-  document.getElementById('tag').textContent = T.tag;
-  document.getElementById('sub').textContent = T.sub;
-  document.getElementById('chips').innerHTML = T.chips.map((c) => `<span class="chip">${c}</span>`).join('');
-  document.getElementById('cap1').textContent = T.cap[0];
-  document.getElementById('cap2').textContent = T.cap[1];
+  document.documentElement.lang = language;
+  document.getElementById('name').textContent = name;
+  document.getElementById('own').textContent = own;
+  document.getElementById('wheels').src = `wheels-${theme}.webp`;
 </script>
