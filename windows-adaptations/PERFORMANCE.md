@@ -2,15 +2,19 @@
 
 ## Targets and current numbers
 
-Windows 11, 3.17.0, measured with the packaged app.
+Windows 11, packaged app, both builds alternated on the same computer.
 
-| | Target | Now | Before |
+| | Target | 3.18.0 | 3.17.0 |
 | --- | --- | --- | --- |
-| First start, ready to use | 5 s | 1.6–2.8 s | 32–48 s |
-| Later start, ready to use | 2.5 s | 1.6–1.8 s | 4.1–4.6 s |
-| Window visible | 0.5 s | 0.24 s | 0.5–1.8 s |
-| Click until the chart is drawn, median over all pages | 250 ms | 95 ms | 167 ms |
-| Click until the chart is drawn, slowest page, 95th percentile | 1000 ms | 480 ms | 1055 ms |
+| Window visible | 0.5 s | 0.2 s | 0.2 s |
+| First start, chart on the screen | | 1.1 s | 3.0 s |
+| Later start, chart on the screen | | 1.0 s | 1.7 s |
+| First start, ready to use | 5 s | 1.4 s | 1.5 s |
+| Later start, ready to use | 2.5 s | 1.5 s | 1.5 s |
+| Click until the chart is drawn, median over all pages | 250 ms | 81 ms | 80 ms |
+| Click until the chart is drawn, slowest page, 95th percentile | 1000 ms | 361 ms | 454 ms |
+| Next step in the progressions / Persian directions / returns | | 52 / 35 / 27 ms | 289 / 125 / 92 ms |
+| 20 quick steps in the main chart: charts drawn, longest pause | | 20, 0.21 s | 2, 2.7 s |
 
 ```powershell
 node desktop_installer_bundle/scripts/verify_live.cjs startup latency
