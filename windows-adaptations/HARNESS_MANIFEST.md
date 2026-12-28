@@ -6,7 +6,7 @@ Written by `update-harness-manifest.py`.
 |---|---|---|
 | `.claude/skills/horosa-dev/SKILL.md` | 10175 | `4ce4f65d1469cb1158586cf4f6ab7a0902dcee76dfa9bff57880ae75d7fc83b4` |
 | `.claude/skills/horosa-dev/references/_carry.tmp` | 7199 | `24fe0aa42f966056bcf54fc1de0b767fc80e5bdad69df3e74b7fe7196339f5e3` |
-| `.claude/skills/horosa-dev/references/gotchas-full.md` | 691906 | `1dc6cfc22c1c7be414241a02d16b1343cf26eacc075c75ca0dcad90f7c37e7ec` |
+| `.claude/skills/horosa-dev/references/gotchas-full.md` | 691959 | `664de221aa64883141eacb6e2601f85874f8b419de1338b97982a7423640da6c` |
 | `CLAUDE.md` | 3425 | `52903987c348a527ca55f08540575b3677de6dfe7fc74578fb58f11204db505a` |
 | `desktop_installer_bundle/assets/horosa_setup.ico` | 92373 | `f1f1378b79156f9438198e51e6e620e663faa1bc02f5830312c4038d7d63d269` |
 | `desktop_installer_bundle/assets/horosa_setup_badge.png` | 926395 | `92f2627dfde2fc87799d45e3e04007f6f2f92d0355080e39c4d9f62381af0d4d` |
