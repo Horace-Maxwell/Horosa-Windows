@@ -6,7 +6,7 @@ Written by `update-harness-manifest.py`.
 |---|---|---|
 | `.claude/skills/horosa-dev/SKILL.md` | 10736 | `64086075f18aa6d9874cc9227fb9b8b958903c0864e9bf8f22574755c38a3a95` |
 | `.claude/skills/horosa-dev/references/_carry.tmp` | 7199 | `24fe0aa42f966056bcf54fc1de0b767fc80e5bdad69df3e74b7fe7196339f5e3` |
-| `.claude/skills/horosa-dev/references/gotchas-full.md` | 695517 | `97af4a1f7db0a1ef4ac9a43259a46493af5fa9a89f007f8b0b1e26908c68d21f` |
+| `.claude/skills/horosa-dev/references/gotchas-full.md` | 695555 | `6edefc89bde23b5ae5ef1bdfd06de95cea4463c726ea91d3cb5e212d055f9da1` |
 | `CLAUDE.md` | 3425 | `52903987c348a527ca55f08540575b3677de6dfe7fc74578fb58f11204db505a` |
 | `desktop_installer_bundle/assets/horosa_setup.ico` | 92373 | `f1f1378b79156f9438198e51e6e620e663faa1bc02f5830312c4038d7d63d269` |
 | `desktop_installer_bundle/assets/horosa_setup_badge.png` | 926395 | `92f2627dfde2fc87799d45e3e04007f6f2f92d0355080e39c4d9f62381af0d4d` |
@@ -187,6 +187,6 @@ Written by `update-harness-manifest.py`.
 | `desktop_installer_bundle/scripts/verify_live.cjs` | 2560 | `e83640dff0c4d80f4461046a8649a0158fcfead8d219cc6a06cbe0e40447b34f` |
 | `desktop_installer_bundle/scripts/verify_release_live.ps1` | 2191 | `b42ac717202cd1f6ff355fb3de9b3a7c0ca69c45fe24ac3dd16925c75b92a15b` |
 | `desktop_installer_bundle/scripts/verify_services.cjs` | 10349 | `1addf81de9b8acd3d9fa8e8594145969e6e5db2736a4b4dfbb26a408584ce896` |
-| `desktop_installer_bundle/scripts/winget-manifest.cjs` | 3610 | `7081cb6857bb157a88b06c3e81c30d70a01ccf24622f4d7b2f47e9e381d0333b` |
+| `desktop_installer_bundle/scripts/winget-manifest.cjs` | 3857 | `279c38f3bd44ff37e6856cd271d0c9869aa8e72391998bf0b528e4b8ab8d34f1` |
 | `desktop_installer_bundle/scripts/winget-pr.sh` | 3707 | `760240ad7258e543a484e7fef3680fb82947407e52481bed1d01469a079013bc` |
 | `desktop_installer_bundle/scripts/write-app-update-yml.cjs` | 1379 | `52b24a17aaafbf482559facecf554809654c3d5d33ebb1b54de6daaa3202a44d` |
