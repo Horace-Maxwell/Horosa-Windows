@@ -131,7 +131,7 @@
   <img alt="星阙 Horosa 从源码到更新：前端、业务后端、计算引擎三块源码过发布自检，打成离线安装包、差量索引与更新签名，发到 GitHub Releases；App 内更新只下载变了的数据块，验签通过才安装" src="docs/assets/architecture-pipeline-zh-light.png" width="100%">
 </picture>
 
-- **从源码到更新**：三块源码先过发布自检（测试 + 发布闸门），再打成 NSIS 离线安装包、差量索引（`.blockmap`）与 Ed25519 更新签名，一起发到 GitHub Releases。App 内更新只下载变了的数据块，验签通过才安装；差量下载不成时自动改下完整安装包。
+- **从源码到更新**：三块源码先过发布自检（测试 + 发布闸门），再打成 NSIS 离线安装包、差量索引（`.blockmap`）与 Ed25519 更新签名，一起发到 GitHub Releases。App 内更新只下载变了的数据块，验签通过才安装；不能差量下载时自动改下完整安装包。网络慢或断线只会多花点时间：下载会自动重连，从断开的地方接着下，关掉软件再开也一样。
 
 两张图由 [`docs/assets/src/architecture.py`](docs/assets/src/architecture.py) 生成（简、繁、英、日四种语言，明暗各一版，生成前自带版面检查），改了重跑即可。
 

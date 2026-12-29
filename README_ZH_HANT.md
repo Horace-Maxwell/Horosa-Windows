@@ -131,7 +131,7 @@
   <img alt="星闕 Horosa 從原始碼到更新：前端、業務後端、計算引擎三塊原始碼過發佈自檢，打成離線安裝檔、差異索引與更新簽章，發到 GitHub Releases；App 內更新只下載變了的資料區塊，驗簽通過才安裝" src="docs/assets/architecture-pipeline-hant-light.png" width="100%">
 </picture>
 
-- **從原始碼到更新**：三塊原始碼先過發佈自檢（測試 + 發佈閘門），再打成 NSIS 離線安裝檔、差異索引（`.blockmap`）與 Ed25519 更新簽章，一起發到 GitHub Releases。App 內更新只下載變了的資料區塊，驗簽通過才安裝；差異下載不成時自動改下完整安裝檔。
+- **從原始碼到更新**：三塊原始碼先過發佈自檢（測試 + 發佈閘門），再打成 NSIS 離線安裝檔、差異索引（`.blockmap`）與 Ed25519 更新簽章，一起發到 GitHub Releases。App 內更新只下載變了的資料區塊，驗簽通過才安裝；不能差異下載時自動改下完整安裝檔。網路慢或斷線只會多花點時間：下載會自動重連，從斷開的地方接著下，關掉軟體再開也一樣。
 
 兩張圖由 [`docs/assets/src/architecture.py`](docs/assets/src/architecture.py) 生成（簡、繁、英、日四種語言，明暗各一版，生成前自帶版面檢查），改了重跑即可。
 
